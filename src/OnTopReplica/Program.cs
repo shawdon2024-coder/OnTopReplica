@@ -1,6 +1,7 @@
 ﻿using System;
 using System.IO;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
 using OnTopReplica.Properties;
@@ -15,7 +16,19 @@ namespace OnTopReplica {
 
         public static UpdateManager Update { get; private set; }
 
+        public static int ShowMainFormMessage { get; private set; }
+
         static MainForm _mainForm;
+        static Mutex _singleInstanceMutex;
+        static bool _ownsSingleInstanceMutex;
+
+        const string SingleInstanceMutexName = @"Local\OnTopReplica.SingleInstance";
+        const string ShowMainFormMessageName = "OnTopReplica.ShowMainForm";
+        static readonly IntPtr HWND_BROADCAST = new IntPtr(0xffff);
+
+        static Program() {
+            ShowMainFormMessage = NativeMethods.RegisterWindowMessage(ShowMainFormMessageName);
+        }
 
         /// <summary>
         /// The main entry point for the application.
@@ -31,6 +44,13 @@ namespace OnTopReplica {
 
             Log.Write("Launching OnTopReplica v.{0}", Application.ProductVersion);
 
+            if (!AcquireSingleInstance()) {
+                Log.Write("Another OnTopReplica instance is already running; requesting it to show the main form and exiting");
+                SignalExistingInstance();
+                return;
+            }
+
+            try {
             //Hook fatal abort handler
             AppDomain.CurrentDomain.UnhandledException += new UnhandledExceptionEventHandler(CurrentDomain_UnhandledException);
 
@@ -100,6 +120,38 @@ namespace OnTopReplica {
             }
 
             Log.Write("Shutting down OnTopReplica");
+            }
+            finally {
+                ReleaseSingleInstance();
+            }
+        }
+
+        static bool AcquireSingleInstance() {
+            bool createdNew;
+            _singleInstanceMutex = new Mutex(true, SingleInstanceMutexName, out createdNew);
+            _ownsSingleInstanceMutex = createdNew;
+
+            return createdNew;
+        }
+
+        static void ReleaseSingleInstance() {
+            if (_singleInstanceMutex == null)
+                return;
+
+            if (_ownsSingleInstanceMutex) {
+                _singleInstanceMutex.ReleaseMutex();
+                _ownsSingleInstanceMutex = false;
+            }
+
+            _singleInstanceMutex.Dispose();
+            _singleInstanceMutex = null;
+        }
+
+        static void SignalExistingInstance() {
+            if (ShowMainFormMessage == 0)
+                return;
+
+            NativeMethods.PostMessage(HWND_BROADCAST, ShowMainFormMessage, IntPtr.Zero, IntPtr.Zero);
         }
 
         private static EventHandler _handlerIdleUpdater = new EventHandler(Application_Idle);
@@ -161,6 +213,16 @@ namespace OnTopReplica {
                     sw.WriteLine("UTC time: {0} {1}", DateTime.UtcNow.ToShortDateString(), DateTime.UtcNow.ToShortTimeString());
                 }
             }
+        }
+
+        static class NativeMethods {
+
+            [DllImport("user32.dll", CharSet = CharSet.Auto)]
+            public static extern int RegisterWindowMessage(string lpString);
+
+            [DllImport("user32.dll")]
+            public static extern bool PostMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+
         }
 
     }

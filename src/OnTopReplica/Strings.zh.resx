@@ -397,10 +397,10 @@
     <value>OnTopReplica将会半透明来让你点击后方的窗口。</value>
   </data>
   <data name="MenuClose" xml:space="preserve">
-    <value>关闭</value>
+    <value>退出</value>
   </data>
   <data name="MenuCloseTT" xml:space="preserve">
-    <value>关闭OnTopReplica。</value>
+    <value>退出OnTopReplica。</value>
   </data>
   <data name="MenuFitDouble" xml:space="preserve">
     <value>2:1 两倍</value>
@@ -451,7 +451,7 @@
     <value>透明度</value>
   </data>
   <data name="MenuOpen" xml:space="preserve">
-    <value>打开</value>
+    <value>显示界面</value>
   </data>
   <data name="MenuOpenTT" xml:space="preserve">
     <value>显示OnTopReplica。</value>
@@ -472,7 +472,7 @@
     <value>锁定位置</value>
   </data>
   <data name="MenuPositionTT" xml:space="preserve">
-    <value>自动将OnTopReplica锁定在当前设置的屏幕位置上。</value>
+    <value>将监视窗口锁定在当前位置。</value>
   </data>
   <data name="MenuPosTopLeft" xml:space="preserve">
     <value>左上</value>
@@ -484,10 +484,10 @@
     <value>退出全屏模式</value>
   </data>
   <data name="MenuRecall" xml:space="preserve">
-    <value>记录最后的位置和大小</value>
+    <value>保存当前位置和大小...</value>
   </data>
   <data name="MenuRecallTT" xml:space="preserve">
-    <value>切换OnTopReplica是否存储最后的位置和大小以便下次启动时使用。</value>
+    <value>将当前监视窗口的位置和大小保存为命名配置。</value>
   </data>
   <data name="MenuReduce" xml:space="preserve">
     <value>最小化</value>
@@ -517,7 +517,7 @@
     <value>打开后，OnTopReplica会尝试在启动后自动监视上一次监视的窗口。</value>
   </data>
   <data name="MenuSettings" xml:space="preserve">
-    <value>设置…</value>
+    <value>设置</value>
   </data>
   <data name="MenuSettingsTT" xml:space="preserve">
     <value>显示设置面板。</value>
@@ -539,6 +539,33 @@
   </data>
   <data name="MenuWindowsWholeRegion" xml:space="preserve">
     <value>- 整个区域 -</value>
+  </data>
+  <data name="ButtonOk" xml:space="preserve">
+    <value>确定</value>
+  </data>
+  <data name="MenuPosEnabled" xml:space="preserve">
+    <value>打开</value>
+  </data>
+  <data name="MenuManageRegions" xml:space="preserve">
+    <value>管理监视范围配置文件...</value>
+  </data>
+  <data name="MenuSaveMonitorLayout" xml:space="preserve">
+    <value>保存位置和大小配置</value>
+  </data>
+  <data name="MenuManageMonitorLayouts" xml:space="preserve">
+    <value>管理位置和大小配置文件...</value>
+  </data>
+  <data name="MonitorLayoutDefaultName" xml:space="preserve">
+    <value>布局</value>
+  </data>
+  <data name="ProfileManagerRename" xml:space="preserve">
+    <value>改名</value>
+  </data>
+  <data name="ProfileManagerDelete" xml:space="preserve">
+    <value>删除</value>
+  </data>
+  <data name="ProfileManagerNameLabel" xml:space="preserve">
+    <value>配置名称：</value>
   </data>
   <data name="RegionsCurrentRegion" xml:space="preserve">
     <value>当前区域：</value>

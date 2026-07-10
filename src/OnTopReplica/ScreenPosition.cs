@@ -68,7 +68,7 @@ namespace OnTopReplica {
         /// <remarks>
         /// Position is set relative to the form's current screen.
         /// </remarks>
-        public static void SetScreenPosition(this MainForm form, ScreenPosition position) {
+        public static void SetScreenPosition(this Form form, ScreenPosition position) {
             var screen = Screen.FromControl(form);
 
             var start = form.ResolveScreenPositionEdge(position);

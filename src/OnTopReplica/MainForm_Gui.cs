@@ -10,16 +10,8 @@ namespace OnTopReplica {
         /// </summary>
         /// <param name="position">Optional position of the mouse, relative to which the menu is shown.</param>
         public void OpenContextMenu(Point? position) {
-            Point menuPosition = MousePosition;
-            if (position.HasValue)
-                menuPosition = position.Value;
-
-            if (FullscreenManager.IsFullscreen) {
-                menuFullscreenContext.Show(menuPosition);
-            }
-            else {
-                menuContext.Show(menuPosition);
-            }
+            Point menuPosition = position.GetValueOrDefault(PointToClient(MousePosition));
+            menuWindows.Show(this, menuPosition);
         }
 
         /// <summary>
@@ -74,8 +66,28 @@ namespace OnTopReplica {
             FullscreenManager.SwitchBack();
             ClickThroughEnabled = false;
 
+            if (WindowState == FormWindowState.Minimized)
+                WindowState = FormWindowState.Normal;
+
             //Restore main form in a platform-dependent method
             Program.Platform.RestoreForm(this);
+            Activate();
+        }
+
+        /// <summary>
+        /// Displays the settings panel after restoring the main form.
+        /// </summary>
+        public void ShowSettingsPanel() {
+            EnsureMainFormVisible();
+            SetSidePanel(new SidePanels.OptionsPanel());
+        }
+
+        /// <summary>
+        /// Exits the application through the normal shutdown path.
+        /// </summary>
+        public void ExitApplication() {
+            _isExiting = true;
+            Close();
         }
 
         /// <summary>

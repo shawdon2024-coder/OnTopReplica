@@ -19,21 +19,13 @@ namespace OnTopReplica {
             bool showing = _thumbnailPanel.IsShowingThumbnail;
 
             selectRegionToolStripMenuItem.Enabled = showing;
-            switchToWindowToolStripMenuItem.Enabled = showing;
             resizeToolStripMenuItem.Enabled = showing;
+            dockToolStripMenuItem.Enabled = false;
             chromeToolStripMenuItem.Checked = IsChromeVisible;
             clickForwardingToolStripMenuItem.Checked = ClickForwardingEnabled;
             chromeToolStripMenuItem.Enabled = showing;
             clickThroughToolStripMenuItem.Enabled = showing;
             clickForwardingToolStripMenuItem.Enabled = showing;
-        }
-
-        private void Menu_Switch_click(object sender, EventArgs e) {
-            if (CurrentThumbnailWindowHandle == null)
-                return;
-
-            Program.Platform.HideForm(this);
-            Native.WindowManagerMethods.SetForegroundWindow(CurrentThumbnailWindowHandle.Handle);
         }
 
         private void Menu_Advanced_opening(object sender, EventArgs e) {
@@ -160,7 +152,7 @@ namespace OnTopReplica {
         }
 
         private void Menu_Settings_click(object sender, EventArgs e) {
-            this.SetSidePanel(new OptionsPanel());
+            ShowSettingsPanel();
         }
 
         private void Menu_About_click(object sender, EventArgs e) {
@@ -168,7 +160,7 @@ namespace OnTopReplica {
         }
 
         private void Menu_Close_click(object sender, EventArgs e) {
-            this.Close();
+            ExitApplication();
         }
 
         private void Menu_Fullscreen_ExitFullscreen_click(object sender, EventArgs e) {

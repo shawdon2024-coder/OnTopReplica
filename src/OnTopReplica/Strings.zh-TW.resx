@@ -121,7 +121,7 @@
     <value>版本 {0}</value>
   </data>
   <data name="MenuRecallTT" xml:space="preserve">
-    <value>切換 OnTopReplica 是否儲存最後的位置和大小以便下次啟動時使用。</value>
+    <value>將目前監視視窗的位置和大小儲存為命名設定。</value>
   </data>
   <data name="ErrorDetailsAeroInfo" xml:space="preserve">
     <value>Windows Aero 僅支援於 Windows Vista 家用進階版或更高級的系統。</value>
@@ -220,7 +220,7 @@
     <value>顯示/隱藏</value>
   </data>
   <data name="MenuSettings" xml:space="preserve">
-    <value>設定…</value>
+    <value>設定</value>
   </data>
   <data name="SettingsTitle" xml:space="preserve">
     <value>設定</value>
@@ -241,7 +241,7 @@
     <value>設定為不透明。</value>
   </data>
   <data name="MenuPositionTT" xml:space="preserve">
-    <value>自動將 OnTopReplica 鎖定在目前設定的螢幕位置上。</value>
+    <value>將監視視窗鎖定在目前位置。</value>
   </data>
   <data name="MenuRestoreLast" xml:space="preserve">
     <value>還原成最後一個監視的視窗</value>
@@ -367,10 +367,10 @@
     <value>Microsoft Reciprocal (MS-RL)</value>
   </data>
   <data name="MenuCloseTT" xml:space="preserve">
-    <value>關閉OnTopReplica。</value>
+    <value>結束OnTopReplica。</value>
   </data>
   <data name="MenuClose" xml:space="preserve">
-    <value>關閉</value>
+    <value>結束</value>
   </data>
   <data name="AboutDividerLicense" xml:space="preserve">
     <value>授權</value>
@@ -453,7 +453,7 @@ OnTopReplica會關閉並套用更新。</value>
     <value>點擊穿透模式</value>
   </data>
   <data name="MenuRecall" xml:space="preserve">
-    <value>記錄最後的位置和大小</value>
+    <value>儲存目前位置和大小...</value>
   </data>
   <data name="RegionsStoredRegions" xml:space="preserve">
     <value>保存區域</value>
@@ -577,7 +577,7 @@ OnTopReplica 會在下次啟動的時候提醒你。</value>
     <value>關於 OnTopReplica</value>
   </data>
   <data name="MenuOpen" xml:space="preserve">
-    <value>打開</value>
+    <value>顯示介面</value>
   </data>
   <data name="MenuOp75" xml:space="preserve">
     <value>75%</value>
@@ -617,6 +617,33 @@ OnTopReplica 會在下次啟動的時候提醒你。</value>
   </data>
   <data name="MenuWindowsWholeRegion" xml:space="preserve">
     <value>- 整個區域 -</value>
+  </data>
+  <data name="ButtonOk" xml:space="preserve">
+    <value>確定</value>
+  </data>
+  <data name="MenuPosEnabled" xml:space="preserve">
+    <value>打開</value>
+  </data>
+  <data name="MenuManageRegions" xml:space="preserve">
+    <value>管理監視範圍設定檔...</value>
+  </data>
+  <data name="MenuSaveMonitorLayout" xml:space="preserve">
+    <value>儲存位置和大小設定</value>
+  </data>
+  <data name="MenuManageMonitorLayouts" xml:space="preserve">
+    <value>管理位置和大小設定檔...</value>
+  </data>
+  <data name="MonitorLayoutDefaultName" xml:space="preserve">
+    <value>布局</value>
+  </data>
+  <data name="ProfileManagerRename" xml:space="preserve">
+    <value>改名</value>
+  </data>
+  <data name="ProfileManagerDelete" xml:space="preserve">
+    <value>刪除</value>
+  </data>
+  <data name="ProfileManagerNameLabel" xml:space="preserve">
+    <value>設定名稱：</value>
   </data>
   <data name="ApplicationName" xml:space="preserve">
     <value>OnTopReplica</value>

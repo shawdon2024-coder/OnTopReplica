@@ -403,10 +403,10 @@ You can enable click-through later</value>
     <value>OnTopReplica will behave like a transparent overlay that lets your clicks through to the windows below.</value>
   </data>
   <data name="MenuClose" xml:space="preserve">
-    <value>Close</value>
+    <value>Exit</value>
   </data>
   <data name="MenuCloseTT" xml:space="preserve">
-    <value>Closes OnTopReplica.</value>
+    <value>Exits OnTopReplica.</value>
   </data>
   <data name="MenuFitDouble" xml:space="preserve">
     <value>2:1 Double</value>
@@ -457,7 +457,7 @@ You can enable click-through later</value>
     <value>Opacity</value>
   </data>
   <data name="MenuOpen" xml:space="preserve">
-    <value>Open</value>
+    <value>Show interface</value>
   </data>
   <data name="MenuOpenTT" xml:space="preserve">
     <value>Displays OnTopReplica.</value>
@@ -472,13 +472,13 @@ You can enable click-through later</value>
     <value>Center</value>
   </data>
   <data name="MenuPosDisabled" xml:space="preserve">
-    <value>Disabled</value>
+    <value>Off</value>
   </data>
   <data name="MenuPosition" xml:space="preserve">
     <value>Position lock</value>
   </data>
   <data name="MenuPositionTT" xml:space="preserve">
-    <value>Automatically position OnTopReplica on the current screen.</value>
+    <value>Locks the monitor window at its current position.</value>
   </data>
   <data name="MenuPosTopLeft" xml:space="preserve">
     <value>Top Left</value>
@@ -490,10 +490,10 @@ You can enable click-through later</value>
     <value>Quit fullscreen mode</value>
   </data>
   <data name="MenuRecall" xml:space="preserve">
-    <value>Recall last position and size</value>
+    <value>Save current position and size...</value>
   </data>
   <data name="MenuRecallTT" xml:space="preserve">
-    <value>Toggles whether OnTopReplica should store its last position and size and use them when it is restarted.</value>
+    <value>Saves the current monitor window position and size as a named profile.</value>
   </data>
   <data name="MenuReduce" xml:space="preserve">
     <value>Minimize</value>
@@ -523,7 +523,7 @@ You can enable click-through later</value>
     <value>When enabled, OnTopReplica will attempt to restore the last cloned window on start up.</value>
   </data>
   <data name="MenuSettings" xml:space="preserve">
-    <value>Settings...</value>
+    <value>Settings</value>
   </data>
   <data name="MenuSettingsTT" xml:space="preserve">
     <value>Displays the settings panel.</value>
@@ -545,6 +545,34 @@ You can enable click-through later</value>
   </data>
   <data name="MenuWindowsWholeRegion" xml:space="preserve">
     <value>- whole -</value>
+  </data>
+  <data name="ButtonOk" xml:space="preserve">
+    <value>&amp;OK</value>
+    <comment>&amp; marks the ALT+[] shortcut</comment>
+  </data>
+  <data name="MenuPosEnabled" xml:space="preserve">
+    <value>On</value>
+  </data>
+  <data name="MenuManageRegions" xml:space="preserve">
+    <value>Manage monitor region profiles...</value>
+  </data>
+  <data name="MenuSaveMonitorLayout" xml:space="preserve">
+    <value>Save position and size profile</value>
+  </data>
+  <data name="MenuManageMonitorLayouts" xml:space="preserve">
+    <value>Manage position and size profiles...</value>
+  </data>
+  <data name="MonitorLayoutDefaultName" xml:space="preserve">
+    <value>Layout</value>
+  </data>
+  <data name="ProfileManagerRename" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="ProfileManagerDelete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="ProfileManagerNameLabel" xml:space="preserve">
+    <value>Profile name:</value>
   </data>
   <data name="RegionsCurrentRegion" xml:space="preserve">
     <value>Current region:</value>

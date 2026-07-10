@@ -12,13 +12,19 @@ namespace OnTopReplica {
     class WindowListMenuManager {
 
         const int MaxWindowTitleLength = 55;
+        static readonly string[] InputExperienceWindowTitles = {
+            "Windows 输入体验",
+            "Windows Input Experience"
+        };
 
-        readonly MainForm _owner;
+        readonly Form _owner;
         readonly ContextMenuStrip _windowsMenu;
+        readonly Func<WindowHandle> _currentSelectionProvider;
 
-        public WindowListMenuManager(MainForm owner, ContextMenuStrip windowsMenu) {
+        public WindowListMenuManager(Form owner, ContextMenuStrip windowsMenu, Func<WindowHandle> currentSelectionProvider) {
             _owner = owner;
             _windowsMenu = windowsMenu;
+            _currentSelectionProvider = currentSelectionProvider;
 
             WindowSeeker = new TaskWindowSeeker() {
                 OwnerHandle = owner.Handle,
@@ -31,7 +37,7 @@ namespace OnTopReplica {
 
         void WindowsMenu_opening(object sender, System.ComponentModel.CancelEventArgs e) {
             WindowSeeker.Refresh();
-            PopulateMenu(_owner.CurrentThumbnailWindowHandle);
+            PopulateMenu((_currentSelectionProvider != null) ? _currentSelectionProvider() : null);
         }
 
         /// <summary>
@@ -52,6 +58,9 @@ namespace OnTopReplica {
 
             //Add an item for each window
             foreach (WindowHandle h in WindowSeeker.Windows) {
+                if (IsFilteredSystemWindow(h))
+                    continue;
+
                 var tsi = new ToolStripMenuItem();
 
                 //Window title
@@ -101,32 +110,41 @@ namespace OnTopReplica {
             detectorItem.Click += MenuVideoCropperClickHandler;
             parent.DropDownItems.Add(detectorItem);*/
 
-            //Regions (if any)
-            if (regions == null || regions.Length == 0)
-                return;
+            if (regions != null && regions.Length > 0) {
+                parent.DropDownItems.Add(new ToolStripSeparator());
+
+                foreach (StoredRegion region in regions) {
+                    var regionItem = new ToolStripMenuItem(region.Name);
+                    regionItem.Tag = new Tuple<WindowHandle, StoredRegion>(parentHandle, region);
+                    regionItem.Click += MenuRegionWindowClickHandler;
+
+                    parent.DropDownItems.Add(regionItem);
+                }
+            }
 
             parent.DropDownItems.Add(new ToolStripSeparator());
+            parent.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuManageRegions, Resources.xiao_wrench, MenuManageRegionsClickHandler));
+        }
 
-            foreach (StoredRegion region in regions) {
-                var regionItem = new ToolStripMenuItem(region.Name);
-                regionItem.Tag = new Tuple<WindowHandle, StoredRegion>(parentHandle, region);
-                regionItem.Click += MenuRegionWindowClickHandler;
-
-                parent.DropDownItems.Add(regionItem);
+        private bool IsFilteredSystemWindow(WindowHandle handle) {
+            string title = (handle.Title ?? string.Empty).Trim();
+            foreach (string systemTitle in InputExperienceWindowTitles) {
+                if (string.Equals(title, systemTitle, StringComparison.CurrentCultureIgnoreCase))
+                    return true;
             }
+
+            if (!string.Equals(handle.Class, "ApplicationFrameWindow", StringComparison.OrdinalIgnoreCase))
+                return false;
+
+            return string.Equals(title, "设置", StringComparison.CurrentCultureIgnoreCase) ||
+                   string.Equals(title, "Settings", StringComparison.CurrentCultureIgnoreCase);
         }
 
         private void MenuWindowClickHandler(object sender, EventArgs args) {
             CommonClickHandler();
 
             var tsi = (ToolStripMenuItem)sender;
-            if (tsi.Tag == null) {
-                _owner.UnsetThumbnail();
-            }
-            else {
-                var handle = (WindowHandle)tsi.Tag;
-                _owner.SetThumbnail(handle, null);
-            }
+            RaiseWindowSelected((WindowHandle)tsi.Tag, null);
         }
 
         private void MenuRegionWindowClickHandler(object sender, EventArgs args) {
@@ -134,8 +152,24 @@ namespace OnTopReplica {
 
             var tsi = (ToolStripMenuItem)sender;
             var tuple = (Tuple<WindowHandle, StoredRegion>)tsi.Tag;
-            _owner.SetThumbnail(tuple.Item1,
+            RaiseWindowSelected(tuple.Item1,
                 (tuple.Item2 != null) ? (ThumbnailRegion)tuple.Item2.Region : null);
+        }
+
+        private void MenuManageRegionsClickHandler(object sender, EventArgs args) {
+            CommonClickHandler();
+
+            if (Settings.Default.SavedRegions == null)
+                Settings.Default.SavedRegions = new StoredRegionArray();
+
+            using (var form = new ProfileManagerForm(
+                Strings.MenuManageRegions,
+                Settings.Default.SavedRegions,
+                (profile, name) => ((StoredRegion)profile).Name = name,
+                () => Settings.Default.Save())) {
+
+                form.ShowDialog(_owner);
+            }
         }
 
         /*PluginRegionLocator _pluginRegionLocator = null;
@@ -159,6 +193,12 @@ namespace OnTopReplica {
                 menu.Close();
         }
 
+        private void RaiseWindowSelected(WindowHandle handle, ThumbnailRegion region) {
+            var evt = WindowSelected;
+            if (evt != null)
+                evt(this, new WindowSelection(handle, region));
+        }
+
         /// <summary>
         /// Gets an array of stored regions.
         /// </summary>
@@ -180,6 +220,8 @@ namespace OnTopReplica {
         /// Gets or sets the window seeker instance used to list windows.
         /// </summary>
         public BaseWindowSeeker WindowSeeker { get; set; }
+
+        public event EventHandler<WindowSelection> WindowSelected;
 
         ContextMenuStrip[] _parentMenus = new ContextMenuStrip[0];
 

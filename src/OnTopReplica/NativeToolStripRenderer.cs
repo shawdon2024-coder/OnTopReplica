@@ -415,6 +415,103 @@ namespace Asztal.Szótár {
 	/// <example>
 	/// toolStrip1.Renderer = new NativeToolStripRenderer();
 	/// </example>
+	class EveToolStripRenderer : ToolStripProfessionalRenderer {
+		public EveToolStripRenderer()
+			: base(new EveToolStripColorTable()) {
+		}
+
+		protected override void Initialize(ToolStrip toolStrip) {
+			base.Initialize(toolStrip);
+
+			toolStrip.BackColor = OnTopReplica.EveUiPalette.Panel;
+			toolStrip.ForeColor = OnTopReplica.EveUiPalette.Text;
+			toolStrip.Padding = new Padding(1);
+		}
+
+		protected override void InitializeItem(ToolStripItem item) {
+			base.InitializeItem(item);
+
+			item.ForeColor = item.Enabled ? OnTopReplica.EveUiPalette.Text : OnTopReplica.EveUiPalette.TextMuted;
+			item.BackColor = OnTopReplica.EveUiPalette.Panel;
+		}
+
+		protected override void OnRenderToolStripBackground(ToolStripRenderEventArgs e) {
+			using (var brush = new SolidBrush(OnTopReplica.EveUiPalette.Panel)) {
+				e.Graphics.FillRectangle(brush, e.AffectedBounds);
+			}
+		}
+
+		protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e) {
+			using (var border = new Pen(OnTopReplica.EveUiPalette.Border))
+			using (var shadow = new Pen(OnTopReplica.EveUiPalette.BorderDark)) {
+				var rect = e.ToolStrip.ClientRectangle;
+				rect.Width -= 1;
+				rect.Height -= 1;
+				e.Graphics.DrawRectangle(border, rect);
+				if (rect.Width > 3 && rect.Height > 3) {
+					rect.Inflate(-1, -1);
+					e.Graphics.DrawRectangle(shadow, rect);
+				}
+			}
+		}
+
+		protected override void OnRenderImageMargin(ToolStripRenderEventArgs e) {
+			Rectangle rect = e.AffectedBounds;
+			rect.Width = Math.Max(26, e.ToolStrip.DisplayRectangle.Left);
+
+			using (var brush = new SolidBrush(OnTopReplica.EveUiPalette.Background))
+			using (var pen = new Pen(OnTopReplica.EveUiPalette.BorderDark)) {
+				e.Graphics.FillRectangle(brush, rect);
+				e.Graphics.DrawLine(pen, rect.Right, rect.Top, rect.Right, rect.Bottom);
+			}
+		}
+
+		protected override void OnRenderMenuItemBackground(ToolStripItemRenderEventArgs e) {
+			if (!e.Item.Selected && !e.Item.Pressed)
+				return;
+
+			Rectangle rect = new Rectangle(Point.Empty, e.Item.Size);
+			rect.Inflate(-2, -1);
+
+			using (var brush = new SolidBrush(e.Item.Pressed ? OnTopReplica.EveUiPalette.ButtonPressed : OnTopReplica.EveUiPalette.ButtonHover))
+			using (var border = new Pen(OnTopReplica.EveUiPalette.Accent)) {
+				e.Graphics.FillRectangle(brush, rect);
+				e.Graphics.DrawRectangle(border, rect);
+			}
+		}
+
+		protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e) {
+			e.TextColor = e.Item.Enabled ? OnTopReplica.EveUiPalette.Text : OnTopReplica.EveUiPalette.TextMuted;
+			base.OnRenderItemText(e);
+		}
+
+		protected override void OnRenderSeparator(ToolStripSeparatorRenderEventArgs e) {
+			int y = e.Item.ContentRectangle.Top + (e.Item.ContentRectangle.Height / 2);
+			using (var pen = new Pen(OnTopReplica.EveUiPalette.BorderDark)) {
+				e.Graphics.DrawLine(pen, e.ToolStrip.DisplayRectangle.Left, y, e.ToolStrip.DisplayRectangle.Right, y);
+			}
+		}
+
+		protected override void OnRenderArrow(ToolStripArrowRenderEventArgs e) {
+			e.ArrowColor = e.Item.Enabled ? OnTopReplica.EveUiPalette.Accent : OnTopReplica.EveUiPalette.TextMuted;
+			base.OnRenderArrow(e);
+		}
+	}
+
+	class EveToolStripColorTable : ProfessionalColorTable {
+		public override Color MenuItemSelected { get { return OnTopReplica.EveUiPalette.ButtonHover; } }
+		public override Color MenuItemBorder { get { return OnTopReplica.EveUiPalette.Accent; } }
+		public override Color MenuItemPressedGradientBegin { get { return OnTopReplica.EveUiPalette.ButtonPressed; } }
+		public override Color MenuItemPressedGradientMiddle { get { return OnTopReplica.EveUiPalette.ButtonPressed; } }
+		public override Color MenuItemPressedGradientEnd { get { return OnTopReplica.EveUiPalette.ButtonPressed; } }
+		public override Color ToolStripDropDownBackground { get { return OnTopReplica.EveUiPalette.Panel; } }
+		public override Color ImageMarginGradientBegin { get { return OnTopReplica.EveUiPalette.Background; } }
+		public override Color ImageMarginGradientMiddle { get { return OnTopReplica.EveUiPalette.Background; } }
+		public override Color ImageMarginGradientEnd { get { return OnTopReplica.EveUiPalette.Background; } }
+		public override Color SeparatorDark { get { return OnTopReplica.EveUiPalette.BorderDark; } }
+		public override Color SeparatorLight { get { return OnTopReplica.EveUiPalette.Border; } }
+	}
+
 	public class NativeToolStripRenderer : ToolStripRenderer {
 		UXThemeToolStripRenderer nativeRenderer;
 		ToolStripRenderer defaultRenderer;
@@ -522,10 +619,10 @@ namespace Asztal.Szótár {
 			foreach (Control ts in toolStrips) {
 				if (ts is ToolStrip) {
 					ToolStrip t = (ToolStrip)ts;
-					t.Renderer = new NativeToolStripRenderer(t, theme);
+					t.Renderer = new EveToolStripRenderer();
 				} else if (ts is ToolStripPanel) {
 					ToolStripPanel t = (ToolStripPanel)ts;
-					t.Renderer = new NativeToolStripRenderer(t, theme);
+					t.Renderer = new EveToolStripRenderer();
 				}  else
 					throw new ArgumentException("Can't set the renderer for a " + ts.GetType().Name);
 			}

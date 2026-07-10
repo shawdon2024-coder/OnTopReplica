@@ -33,6 +33,17 @@ namespace OnTopReplica.Properties {
                 this["SavedRegions"] = value;
             }
         }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        public global::OnTopReplica.StoredMonitorLayoutArray SavedMonitorLayouts {
+            get {
+                return ((global::OnTopReplica.StoredMonitorLayoutArray)(this["SavedMonitorLayouts"]));
+            }
+            set {
+                this["SavedMonitorLayouts"] = value;
+            }
+        }
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]

@@ -31,7 +31,6 @@
             this.menuContextWindows = new System.Windows.Forms.ToolStripMenuItem();
             this.menuWindows = new System.Windows.Forms.ContextMenuStrip(this.components);
             this.noneToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.switchToWindowToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.selectRegionToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.advancedToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.clickForwardingToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -87,7 +86,6 @@
             // 
             this.menuContext.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.menuContextWindows,
-            this.switchToWindowToolStripMenuItem,
             this.selectRegionToolStripMenuItem,
             this.advancedToolStripMenuItem,
             this.menuContextOpacity,
@@ -125,15 +123,6 @@
             this.noneToolStripMenuItem.Name = "noneToolStripMenuItem";
             this.noneToolStripMenuItem.Size = new System.Drawing.Size(117, 22);
             this.noneToolStripMenuItem.Text = global::OnTopReplica.Strings.MenuWindowsNone;
-            // 
-            // switchToWindowToolStripMenuItem
-            // 
-            this.switchToWindowToolStripMenuItem.Image = global::OnTopReplica.Properties.Resources.xiao_arrow;
-            this.switchToWindowToolStripMenuItem.Name = "switchToWindowToolStripMenuItem";
-            this.switchToWindowToolStripMenuItem.Size = new System.Drawing.Size(186, 22);
-            this.switchToWindowToolStripMenuItem.Text = global::OnTopReplica.Strings.MenuSwitch;
-            this.switchToWindowToolStripMenuItem.ToolTipText = global::OnTopReplica.Strings.MenuSwitchTT;
-            this.switchToWindowToolStripMenuItem.Click += new System.EventHandler(this.Menu_Switch_click);
             // 
             // selectRegionToolStripMenuItem
             // 
@@ -563,7 +552,6 @@
 		private System.Windows.Forms.ToolStripMenuItem selectRegionToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem resizeToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem noneToolStripMenuItem;
-		private System.Windows.Forms.ToolStripMenuItem switchToWindowToolStripMenuItem;
 		private System.Windows.Forms.ToolStripMenuItem dockToolStripMenuItem;
 		private System.Windows.Forms.ToolStripMenuItem topLeftToolStripMenuItem;
 		private System.Windows.Forms.ToolStripMenuItem topRightToolStripMenuItem;

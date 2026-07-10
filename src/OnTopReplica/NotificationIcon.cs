@@ -26,12 +26,8 @@ namespace OnTopReplica {
                 new ToolStripMenuItem(Strings.MenuOpen, Resources.icon, TaskIconOpen_click) {
                     ToolTipText = Strings.MenuOpenTT,
                 },
-                new ToolStripMenuItem(Strings.MenuWindows, Resources.list){
-                    DropDown = Form.MenuWindows,
-                    ToolTipText = Strings.MenuWindowsTT
-                },
-                new ToolStripMenuItem(Strings.MenuReset, null, TaskIconReset_click){
-                    ToolTipText = Strings.MenuResetTT
+                new ToolStripMenuItem(Strings.MenuSettings, null, TaskIconSettings_click){
+                    ToolTipText = Strings.MenuSettingsTT
                 },
                 new ToolStripMenuItem(Strings.MenuClose, Resources.close_new, TaskIconExit_click){
                     ToolTipText = Strings.MenuCloseTT
@@ -71,12 +67,12 @@ namespace OnTopReplica {
             Form.EnsureMainFormVisible();
         }
 
-        private void TaskIconReset_click(object sender, EventArgs e) {
-            Form.ResetMainFormWithConfirmation();
+        private void TaskIconSettings_click(object sender, EventArgs e) {
+            Form.ShowSettingsPanel();
         }
 
         private void TaskIconExit_click(object sender, EventArgs e) {
-            Form.Close();
+            Form.ExitApplication();
         }
 
         #endregion

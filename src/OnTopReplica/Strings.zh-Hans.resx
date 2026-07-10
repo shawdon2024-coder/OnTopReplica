@@ -406,7 +406,7 @@ To return to normal mode anytime, activate OnTopReplica by clicking on the task 
     <value>退出</value>
   </data>
   <data name="MenuCloseTT" xml:space="preserve">
-    <value>关闭OnTopReplica</value>
+    <value>退出OnTopReplica</value>
   </data>
   <data name="MenuFitDouble" xml:space="preserve">
     <value>200%</value>
@@ -457,7 +457,7 @@ To return to normal mode anytime, activate OnTopReplica by clicking on the task 
     <value>不透明度</value>
   </data>
   <data name="MenuOpen" xml:space="preserve">
-    <value>打开</value>
+    <value>显示界面</value>
   </data>
   <data name="MenuOpenTT" xml:space="preserve">
     <value>显示OnTopReplica</value>
@@ -472,13 +472,13 @@ To return to normal mode anytime, activate OnTopReplica by clicking on the task 
     <value>中央</value>
   </data>
   <data name="MenuPosDisabled" xml:space="preserve">
-    <value>取消</value>
+    <value>关闭</value>
   </data>
   <data name="MenuPosition" xml:space="preserve">
     <value>锁定位置</value>
   </data>
   <data name="MenuPositionTT" xml:space="preserve">
-    <value>自动在当前屏幕定位OnTopReplica</value>
+    <value>将监视窗口锁定在当前位置。</value>
   </data>
   <data name="MenuPosTopLeft" xml:space="preserve">
     <value>左上</value>
@@ -490,10 +490,10 @@ To return to normal mode anytime, activate OnTopReplica by clicking on the task 
     <value>退出全屏模式</value>
   </data>
   <data name="MenuRecall" xml:space="preserve">
-    <value>记忆窗口大小和位置</value>
+    <value>保存当前位置和大小...</value>
   </data>
   <data name="MenuRecallTT" xml:space="preserve">
-    <value>选择是否记忆窗口大小和位置，并在下次运行时恢复</value>
+    <value>将当前监视窗口的位置和大小保存为命名配置。</value>
   </data>
   <data name="MenuReduce" xml:space="preserve">
     <value>最小化</value>
@@ -523,7 +523,7 @@ To return to normal mode anytime, activate OnTopReplica by clicking on the task 
     <value>激活此项，程序开启时将尝试恢复最后克隆的窗口</value>
   </data>
   <data name="MenuSettings" xml:space="preserve">
-    <value>设置...</value>
+    <value>设置</value>
   </data>
   <data name="MenuSettingsTT" xml:space="preserve">
     <value>显示设置面板</value>
@@ -545,6 +545,34 @@ To return to normal mode anytime, activate OnTopReplica by clicking on the task 
   </data>
   <data name="MenuWindowsWholeRegion" xml:space="preserve">
     <value>- 全部 -</value>
+  </data>
+  <data name="ButtonOk" xml:space="preserve">
+    <value>&amp;确定</value>
+    <comment>&amp; marks the ALT+[] shortcut</comment>
+  </data>
+  <data name="MenuPosEnabled" xml:space="preserve">
+    <value>打开</value>
+  </data>
+  <data name="MenuManageRegions" xml:space="preserve">
+    <value>管理监视范围配置文件...</value>
+  </data>
+  <data name="MenuSaveMonitorLayout" xml:space="preserve">
+    <value>保存位置和大小配置</value>
+  </data>
+  <data name="MenuManageMonitorLayouts" xml:space="preserve">
+    <value>管理位置和大小配置文件...</value>
+  </data>
+  <data name="MonitorLayoutDefaultName" xml:space="preserve">
+    <value>布局</value>
+  </data>
+  <data name="ProfileManagerRename" xml:space="preserve">
+    <value>改名</value>
+  </data>
+  <data name="ProfileManagerDelete" xml:space="preserve">
+    <value>删除</value>
+  </data>
+  <data name="ProfileManagerNameLabel" xml:space="preserve">
+    <value>配置名称：</value>
   </data>
   <data name="RegionsCurrentRegion" xml:space="preserve">
     <value>当前选区：</value>

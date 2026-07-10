@@ -348,6 +348,15 @@ namespace OnTopReplica {
                 return ResourceManager.GetString("ButtonCancel", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   查詢類似 &amp;OK 的當地語系化字串。
+        /// </summary>
+        internal static string ButtonOk {
+            get {
+                return ResourceManager.GetString("ButtonOk", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   查詢類似 Draw regions using mouse. 的當地語系化字串。
@@ -1085,6 +1094,15 @@ namespace OnTopReplica {
                 return ResourceManager.GetString("MenuPosDisabled", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   查詢類似 On 的當地語系化字串。
+        /// </summary>
+        internal static string MenuPosEnabled {
+            get {
+                return ResourceManager.GetString("MenuPosEnabled", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   查詢類似 Position lock 的當地語系化字串。
@@ -1299,6 +1317,69 @@ namespace OnTopReplica {
         internal static string MenuWindowsWholeRegion {
             get {
                 return ResourceManager.GetString("MenuWindowsWholeRegion", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查詢類似 Manage monitor region profiles... 的當地語系化字串。
+        /// </summary>
+        internal static string MenuManageRegions {
+            get {
+                return ResourceManager.GetString("MenuManageRegions", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查詢類似 Save position and size profile 的當地語系化字串。
+        /// </summary>
+        internal static string MenuSaveMonitorLayout {
+            get {
+                return ResourceManager.GetString("MenuSaveMonitorLayout", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查詢類似 Manage position and size profiles... 的當地語系化字串。
+        /// </summary>
+        internal static string MenuManageMonitorLayouts {
+            get {
+                return ResourceManager.GetString("MenuManageMonitorLayouts", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查詢類似 Layout 的當地語系化字串。
+        /// </summary>
+        internal static string MonitorLayoutDefaultName {
+            get {
+                return ResourceManager.GetString("MonitorLayoutDefaultName", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查詢類似 Rename 的當地語系化字串。
+        /// </summary>
+        internal static string ProfileManagerRename {
+            get {
+                return ResourceManager.GetString("ProfileManagerRename", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查詢類似 Delete 的當地語系化字串。
+        /// </summary>
+        internal static string ProfileManagerDelete {
+            get {
+                return ResourceManager.GetString("ProfileManagerDelete", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查詢類似 Profile name: 的當地語系化字串。
+        /// </summary>
+        internal static string ProfileManagerNameLabel {
+            get {
+                return ResourceManager.GetString("ProfileManagerNameLabel", resourceCulture);
             }
         }
         
