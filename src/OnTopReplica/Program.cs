@@ -93,18 +93,26 @@ namespace OnTopReplica {
                 //Enter GUI loop
                 Application.Run(_mainForm);
 
-                //Re-enable chrome to store correct position (position is stored always WITH chrome: when restoring fails, the position stays ok)
-                Settings.Default.RestoreLastShowChrome = _mainForm.IsChromeVisible;
-                if (!_mainForm.IsChromeVisible)
-                    _mainForm.IsChromeVisible = true;
+                if (_mainForm.HasLastMonitorDisplayState) {
+                    Settings.Default.RestoreLastShowChrome = _mainForm.LastMonitorVisualFrameVisible;
+                    Settings.Default.RestoreLastPosition = _mainForm.LastMonitorLocation;
+                    Settings.Default.RestoreLastSize = _mainForm.LastMonitorSize;
+                    Log.Write("Last monitor position before shutdown: {0}, size: {1}",
+                        _mainForm.LastMonitorLocation, _mainForm.LastMonitorSize);
+                }
+                else {
+                    Settings.Default.RestoreLastShowChrome = _mainForm.IsChromeVisible;
+                    if (!_mainForm.IsChromeVisible)
+                        _mainForm.IsChromeVisible = true;
 
-                //Persist settings
-                Log.Write("Last position before shutdown: {0}, size: {1}", _mainForm.Location, _mainForm.Size);
-                Settings.Default.RestoreLastPosition = _mainForm.Location;
-                Settings.Default.RestoreLastSize = _mainForm.ClientSize;
+                    Settings.Default.RestoreLastPosition = _mainForm.Location;
+                    Settings.Default.RestoreLastSize = _mainForm.ClientSize;
+                    Log.Write("Last control panel position before shutdown: {0}, size: {1}",
+                        _mainForm.Location, _mainForm.Size);
+                }
 
                 //Store last thumbnail, if any
-                if (_mainForm.ThumbnailPanel.IsShowingThumbnail && _mainForm.CurrentThumbnailWindowHandle != null) {
+                if (_mainForm.CurrentThumbnailWindowHandle != null) {
                     Settings.Default.RestoreLastWindowTitle = _mainForm.CurrentThumbnailWindowHandle.Title;
                     Settings.Default.RestoreLastWindowHwnd = _mainForm.CurrentThumbnailWindowHandle.Handle.ToInt64();
                     Settings.Default.RestoreLastWindowClass = _mainForm.CurrentThumbnailWindowHandle.Class;

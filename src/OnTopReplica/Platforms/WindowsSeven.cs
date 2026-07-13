@@ -7,7 +7,7 @@ namespace OnTopReplica.Platforms {
 
     class WindowsSeven : WindowsVista {
 
-        private double? PreviousOpacity { get; set; }
+        NotificationIcon _icon;
 
         public override void PreHandleFormInit() {
             //Set Application ID
@@ -16,26 +16,36 @@ namespace OnTopReplica.Platforms {
 
         public override void PostHandleFormInit(MainForm form) {
             DwmManager.SetWindowFlip3dPolicy(form, WindowsFormsAero.Flip3DPolicy.ExcludeAbove);
+            form.ShowInTaskbar = true;
             DwmManager.SetExcludeFromPeek(form, true);
             DwmManager.SetDisallowPeek(form, true);
         }
 
+        public override void OnFormShown(MainForm form) {
+            if (_icon == null) {
+                _icon = new NotificationIcon(form);
+            }
+        }
+
+        public override void CloseForm(MainForm form) {
+            if (_icon != null) {
+                _icon.Dispose();
+                _icon = null;
+            }
+        }
+
         public override void HideForm(MainForm form) {
-            PreviousOpacity = form.Opacity;
-            form.Opacity = 0;
+            form.Hide();
         }
 
         public override bool IsHidden(MainForm form) {
-            return (form.Opacity == 0.0);
+            return !form.Visible;
         }
 
         public override void RestoreForm(MainForm form) {
-            if (form.Opacity == 0.0) {
-                form.Opacity = PreviousOpacity.GetValueOrDefault(1.0);
-                PreviousOpacity = null;
+            if (!form.Visible) {
+                form.Show();
             }
-            
-            form.Show();
         }
 
     }

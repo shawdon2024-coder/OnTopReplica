@@ -114,6 +114,7 @@
     </Compile>
     <Compile Include="CloneClickEventArgs.cs" />
     <Compile Include="CloseRequestEventArgs.cs" />
+    <Compile Include="EveControlPanelControls.cs" />
     <Compile Include="FullscreenFormManager.cs" />
     <Compile Include="FullscreenMode.cs" />
     <Compile Include="GeometryExtensions.cs" />
@@ -138,6 +139,9 @@
     </Compile>
     <Compile Include="MessagePumpManager.cs" />
     <Compile Include="MonitorForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="MonitorRegionForm.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="MessagePumpProcessors\FlashCloner.cs" />
@@ -444,6 +448,7 @@
     <Compile Include="ThumbnailPanel.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="ThumbnailRegionHost.cs" />
     <Compile Include="Update\UpdateCheckCompletedEventArgs.cs" />
     <Compile Include="Update\UpdateInformation.cs" />
     <Compile Include="Update\UpdateManager.cs" />

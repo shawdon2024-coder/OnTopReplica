@@ -63,6 +63,13 @@ namespace OnTopReplica {
         }
 
         /// <summary>
+        /// Initializes platform behavior that requires the main form to be visible.
+        /// </summary>
+        /// <param name="form">The displayed main form.</param>
+        public virtual void OnFormShown(MainForm form) {
+        }
+
+        /// <summary>
         /// Called before closing a form. Called once during a form's lifetime.
         /// </summary>
         public virtual void CloseForm(MainForm form) {

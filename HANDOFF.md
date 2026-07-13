@@ -3,47 +3,56 @@
 ## 当前状态
 
 - 分支：`recall-v3.5.1`
-- 软件名称保持为 `OnTopReplica`。
-- A/B/C/D/E 阶段的代码改动已在当前工作区内继续验证，本阶段没有做新的功能代码回修。
-- 本阶段补齐了本机缺失的 `.NET Framework 4.7 Developer Pack`，解决了之前 `MSB3644` 和 `MSB3086` 环境阻塞。
+- 基础版本：`v3.5.1`
+- 软件名称：继续保持 `OnTopReplica`
+- 当前目标：把 recall-v3.5.1 的阶段性改动统一提交。
 
-## 已完成验证
+## 已完成范围
 
-- `git diff --check`
-  - 通过，仅有 Git 换行提示。
-- VS 2022 BuildTools MSBuild Debug 构建：
-  - 命令：`MSBuild.exe src\OnTopReplica.sln /t:Restore,Build /p:Configuration=Debug /p:Platform="Any CPU" /v:minimal`
-  - 结果：exit 0，生成 `src\OnTopReplica\bin\Debug\OnTopReplica.exe` 和 `src\PostInstaller\bin\Debug\PostInstaller.exe`。
-  - 遗留警告：`Installer.vdproj` 不受 MSBuild 支持，安装项目未由命令行 MSBuild 构建。
-- VS 2022 BuildTools MSBuild Release 构建：
-  - 命令：`MSBuild.exe src\OnTopReplica.sln /t:Build /p:Configuration=Release /p:Platform="Any CPU" /v:minimal`
-  - 结果：exit 0，生成 `src\OnTopReplica\bin\Release\OnTopReplica.exe` 和 `src\PostInstaller\bin\Release\PostInstaller.exe`。
-  - 遗留警告同上：`.vdproj` 安装项目不受 MSBuild 支持。
-- 运行验证：
-  - 启动 Debug 版 `OnTopReplica.exe`。
-  - 使用记事本窗口 `SN.txt - Notepad` 做捕获目标。
-  - 命令行启动参数 `/windowTitle=SN.txt /visible /position=160,160 /size=420,280 /opacity=255` 成功进入捕获链路。
-  - 日志显示 `Creating monitor form for HWND ... of class Notepad`、`Cloning window ...`、`Setting new thumbnail`。
-- 单开验证：
-  - 已有 OnTopReplica 运行时再次启动同一 exe。
-  - 进程列表只保留一个长期运行的 `OnTopReplica` 进程。
-  - 短日志记录 `Another OnTopReplica instance is already running; requesting it to show the main form and exiting`。
+- 单实例启动：第二个实例向已有主窗口发送显示请求后退出。
+- 托盘行为：主窗口关闭时隐藏到托盘，托盘保留显示界面、设置、退出。
+- 主控制 UI：主窗口改为控制面板，用于新增监视窗口、打开设置、退出程序。
+- 多监视窗口：监视内容迁移到独立 `MonitorForm`，支持多个监视窗口。
+- 菜单与配置：窗口过滤、区域配置、监视窗口布局配置、配置重命名/删除管理。
+- EVE 风格 UI：主控制面板、监视窗口标题栏/边框、菜单深色渲染。
+- 回修项：
+  - 分组切换复用同一监视窗口，避免反复新建窗口。
+  - 目标窗口销毁后分发到监视窗口处理。
+  - 启动参数作用到监视窗口，而不是只作用到控制面板。
+  - 退出时保存最后监视窗口的位置、尺寸、目标和视觉边框状态。
+  - 监视窗口区域选择后避免占位覆盖层遮住画面。
+  - 监视窗口默认不显示 Windows 原生窗口边缘，移除右键菜单中的窗口边缘开关。
 
-## 未完全自动验证的项目
+## 提交前验证
 
-当前 Codex 桌面会话里，Windows 应用控制授权两次超时，系统截图 `CopyFromScreen` 返回 `The handle is invalid`。因此以下 GUI 交互项没有被自动化完整验证：
+已在当前工作区重新执行：
 
-- 托盘右键菜单的“显示界面 / 设置 / 退出”三项。
-- 主 UI 的关闭隐藏到托盘、设置按钮和退出按钮。
-- 通过主 UI 按钮连续创建多个监视窗口。
-- 监视窗口拖动、缩放、右键菜单。
-- 保存/应用监视窗口位置和区域配置的完整菜单交互。
-- 设置页语言菜单只显示中文和英文的视觉确认。
-- EVE 风格 UI 的实际视觉效果、DPI 和多屏显示效果。
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\MainControlPanelContract.ps1
+```
 
-## 注意事项
+结果：通过，输出 `Main control EVE UI contract passed.`
 
-- 当前用户配置中保存过屏外位置：`RestoreLastPosition=898,1249`，并且 `RestoreLastShowChrome=False`。如果手工实机测试看不到主 UI，先用命令行 `/position=120,120 /size=360,260 /opacity=255` 启动，或通过托盘“显示界面”恢复。
-- 运行日志里的更新检查失败为外部网络问题：`Unable to check for updates`，不影响本地构建和监视窗口创建验证。
-- `Ctrl+Shift+O` 热键注册失败在日志中出现：`Failed to create hotkey on key 79 with modifiers 6`，通常表示热键已被其他程序占用；本阶段未把它判定为 recall 改动导致的代码错误。
-- 根目录 `OnTopReplica修改要素.docx` 仍是未跟踪需求附件，本阶段没有把它加入提交范围。
+```powershell
+git diff --check
+```
+
+结果：通过；仅有 Git 的 LF/CRLF 换行提示，没有空白错误。
+
+```powershell
+rg -n "WatchFrame|ZenCrop|OnTopReplica_recall" src
+```
+
+结果：无命中。
+
+```powershell
+& 'C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\MSBuild\Current\Bin\MSBuild.exe' 'G:\Codex\OnTopReplica_recall\src\OnTopReplica\OnTopReplica.csproj' /t:Restore,Build /p:Configuration=Release /p:Platform='AnyCPU' /v:minimal
+```
+
+结果：通过，生成 `src\OnTopReplica\bin\Release\OnTopReplica.exe`。
+
+## 遗留风险
+
+- 本次提交前只重新验证了主程序项目 `OnTopReplica.csproj` 的 Release 构建；`.vdproj` 安装项目没有通过命令行 MSBuild 验证。
+- GUI 自动化验收仍不完整，建议人工复测托盘菜单、多个监视窗口、拖动/缩放、右键菜单、区域保存/应用、布局保存/应用和多屏/DPI 场景。
+- `git diff --check` 仍会打印 LF/CRLF 换行提示，这是当前工作区换行策略提示，不是空白错误。

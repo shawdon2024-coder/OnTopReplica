@@ -75,11 +75,11 @@ namespace OnTopReplica {
         }
 
         /// <summary>
-        /// Displays the settings panel after restoring the main form.
+        /// Displays the settings panel inside the main form after restoring it.
         /// </summary>
         public void ShowSettingsPanel() {
             EnsureMainFormVisible();
-            SetSidePanel(new SidePanels.OptionsPanel());
+            ShowEmbeddedSettings();
         }
 
         /// <summary>

@@ -5,11 +5,12 @@ using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using OnTopReplica.Native;
 using OnTopReplica.Properties;
+using OnTopReplica.StartupOptions;
 using WindowsFormsAero.TaskDialog;
 
 namespace OnTopReplica {
 
-    class MonitorForm : AspectRatioForm {
+    class MonitorForm : AspectRatioForm, IThumbnailRegionHost {
 
         readonly ThumbnailPanel _thumbnailPanel;
         readonly WindowListMenuManager _windowListManager;
@@ -25,7 +26,6 @@ namespace OnTopReplica {
         readonly ToolStripMenuItem _clickForwardingToolStripMenuItem;
         readonly ToolStripMenuItem _clickThroughToolStripMenuItem;
         readonly ToolStripMenuItem _resizeToolStripMenuItem;
-        readonly ToolStripMenuItem _chromeToolStripMenuItem;
         readonly ToolStripMenuItem _restorePositionAndSizeToolStripMenuItem;
         readonly ToolStripMenuItem _disabledToolStripMenuItem;
         readonly ToolStripMenuItem _enabledToolStripMenuItem;
@@ -34,12 +34,13 @@ namespace OnTopReplica {
         readonly ToolStripMenuItem _modeAllScreensToolStripMenuItem;
 
         readonly Panel _titleBar;
-        readonly Color _accentColor;
         readonly ThumbnailPanel.RegionDrawnHandler _quickRegionDrawingHandler;
+        MonitorRegionForm _regionForm;
         readonly FormBorderStyle _defaultBorderStyle;
         readonly Color _defaultNonClickTransparencyKey;
+        string _monitorTitle;
 
-        static int _nextAccentIndex;
+        static int _nextMonitorNumber = 1;
 
         bool _clickThrough;
         Timer _clickThroughComeBackTimer;
@@ -49,19 +50,21 @@ namespace OnTopReplica {
         Point _lockedLocation;
 
         const int FixMargin = 10;
-        const int TitleBarHeight = 18;
-        const int FrameThickness = 2;
+        const int TitleBarHeight = 23;
+        const int FrameThickness = 3;
+        const int BorderlessResizeGrip = 6;
         const double ClickThroughHoverOpacity = 0.6;
         const int ClickThroughComeBackTimerInterval = 1000;
 
         public MonitorForm(WindowHandle handle, ThumbnailRegion region) {
             _fullscreenManager = new MonitorFullscreenFormManager(this);
             _quickRegionDrawingHandler = new ThumbnailPanel.RegionDrawnHandler(HandleQuickRegionDrawn);
-            _accentColor = EveUiPalette.GetMonitorAccent(_nextAccentIndex++);
+            _monitorTitle = string.Format("\u76d1\u89c6\u7a97\u53e3{0:D2}", _nextMonitorNumber++);
 
-            Text = string.Empty;
+            Text = _monitorTitle;
             TopMost = true;
             ShowInTaskbar = false;
+            MinimizeBox = false;
             HideCaption = true;
             MinimumSize = new Size(160, 116);
             Size = new Size(340, 258);
@@ -74,12 +77,17 @@ namespace OnTopReplica {
 
             _defaultNonClickTransparencyKey = TransparencyKey;
             _defaultBorderStyle = FormBorderStyle;
+            FormBorderStyle = FormBorderStyle.None;
 
             _thumbnailPanel = new ThumbnailPanel {
                 Location = Point.Empty,
-                Dock = DockStyle.Fill
+                Dock = DockStyle.Fill,
+                ReceiveMouseClicks = true,
+                UseBitmapCapture = true,
+                ShowPlaceholderLabel = false
             };
             _thumbnailPanel.CloneClick += Thumbnail_CloneClick;
+            _thumbnailPanel.MouseClick += ThumbnailPanel_MouseClick;
             Controls.Add(_thumbnailPanel);
 
             _titleBar = new Panel {
@@ -106,7 +114,6 @@ namespace OnTopReplica {
             _resizeToolStripMenuItem = new ToolStripMenuItem(Strings.MenuResize) {
                 DropDown = _menuResize
             };
-            _chromeToolStripMenuItem = new ToolStripMenuItem(Strings.MenuChrome, null, Menu_Chrome_click);
             _restorePositionAndSizeToolStripMenuItem = new ToolStripMenuItem(Strings.MenuRecall, null, Menu_Resize_RecallPosition_click) {
                 ToolTipText = Strings.MenuRecallTT
             };
@@ -117,6 +124,7 @@ namespace OnTopReplica {
             _modeAllScreensToolStripMenuItem = new ToolStripMenuItem("All screens", null, Menu_Fullscreen_Mode_AllScreens_click);
 
             InitializeMenus();
+            RemoveRightClickMenuImages(_menuContext, _menuWindows, _menuOpacity, _menuResize, _menuFullscreenContext);
 
             _windowListManager = new WindowListMenuManager(this, _menuWindows, () => CurrentThumbnailWindowHandle);
             _windowListManager.ParentMenus = new[] { _menuContext, _menuFullscreenContext };
@@ -183,8 +191,7 @@ namespace OnTopReplica {
                 opacityToolStripMenuItem,
                 _resizeToolStripMenuItem,
                 dockToolStripMenuItem,
-                _chromeToolStripMenuItem,
-                new ToolStripMenuItem(Strings.MenuReduce, Resources.minimize, Menu_Reduce_click),
+                new ToolStripMenuItem("\u4fee\u6539\u6807\u9898\u680f\u540d\u79f0", null, Menu_RenameTitle_click),
                 new ToolStripSeparator(),
                 new ToolStripMenuItem(Strings.MenuClose, Resources.close_new, Menu_Close_click)
             });
@@ -220,11 +227,32 @@ namespace OnTopReplica {
             };
         }
 
+        private static void RemoveRightClickMenuImages(params ContextMenuStrip[] menus) {
+            foreach (ContextMenuStrip menu in menus) {
+                menu.ShowImageMargin = false;
+                RemoveMenuItemImages(menu.Items);
+            }
+        }
+
+        private static void RemoveMenuItemImages(ToolStripItemCollection items) {
+            foreach (ToolStripItem item in items) {
+                item.Image = null;
+
+                var menuItem = item as ToolStripMenuItem;
+                var dropDown = menuItem == null ? null : menuItem.DropDown as ToolStripDropDownMenu;
+                if (dropDown == null)
+                    continue;
+
+                dropDown.ShowImageMargin = false;
+                RemoveMenuItemImages(dropDown.Items);
+            }
+        }
+
         protected override void OnHandleCreated(EventArgs e) {
             base.OnHandleCreated(e);
 
             KeepAspectRatio = false;
-            GlassMargins = new Padding(-1);
+            GlassMargins = Padding.Empty;
         }
 
         protected override void OnClosing(CancelEventArgs e) {
@@ -356,6 +384,13 @@ namespace OnTopReplica {
 
         protected override void WndProc(ref Message m) {
             switch (m.Msg) {
+                case WM.SYSCOMMAND:
+                    if ((m.WParam.ToInt64() & 0xfff0) == 0xf020) {
+                        m.Result = IntPtr.Zero;
+                        return;
+                    }
+                    break;
+
                 case WM.NCRBUTTONUP:
                     if (m.WParam.ToInt32() == HT.CAPTION) {
                         OpenContextMenu(null);
@@ -395,6 +430,12 @@ namespace OnTopReplica {
                         return;
                     }
 
+                    int resizeHit = GetBorderlessResizeHitTest(m.LParam);
+                    if (resizeHit != HT.CLIENT) {
+                        m.Result = new IntPtr(resizeHit);
+                        return;
+                    }
+
                     base.WndProc(ref m);
                     if (m.Result.ToInt32() == HT.CLIENT && IsTitleBarHit(m.LParam)) {
                         m.Result = (IntPtr)HT.CAPTION;
@@ -411,6 +452,28 @@ namespace OnTopReplica {
 
             Point clientPoint = PointToClient(new Point(GetSignedLoWord(lParam), GetSignedHiWord(lParam)));
             return _titleBar.Bounds.Contains(clientPoint);
+        }
+
+        private int GetBorderlessResizeHitTest(IntPtr lParam) {
+            if (_fullscreenManager.IsFullscreen || FormBorderStyle != FormBorderStyle.None)
+                return HT.CLIENT;
+
+            Point point = PointToClient(new Point(GetSignedLoWord(lParam), GetSignedHiWord(lParam)));
+            bool left = point.X < BorderlessResizeGrip;
+            bool right = point.X >= ClientSize.Width - BorderlessResizeGrip;
+            bool top = point.Y < BorderlessResizeGrip;
+            bool bottom = point.Y >= ClientSize.Height - BorderlessResizeGrip;
+
+            if (top && left) return HT.TOPLEFT;
+            if (top && right) return HT.TOPRIGHT;
+            if (bottom && left) return HT.BOTTOMLEFT;
+            if (bottom && right) return HT.BOTTOMRIGHT;
+            if (left) return HT.LEFT;
+            if (right) return HT.RIGHT;
+            if (top) return HT.TOP;
+            if (bottom) return HT.BOTTOM;
+
+            return HT.CLIENT;
         }
 
         private static int GetSignedLoWord(IntPtr value) {
@@ -438,15 +501,13 @@ namespace OnTopReplica {
         private void TitleBar_Paint(object sender, PaintEventArgs e) {
             var rect = _titleBar.ClientRectangle;
             using (var back = new SolidBrush(EveUiPalette.TitleBar))
-            using (var accent = new Pen(_accentColor))
-            using (var dim = new Pen(EveUiPalette.Border)) {
+            using (var accent = new Pen(EveUiPalette.Border, 1.0f))
+            using (var titleFont = new Font(Font.FontFamily, 8.0f, FontStyle.Bold)) {
                 e.Graphics.FillRectangle(back, rect);
-                e.Graphics.DrawLine(accent, 0, 0, rect.Width, 0);
-                e.Graphics.DrawLine(dim, 0, rect.Height - 1, rect.Width, rect.Height - 1);
-
-                for (int x = 8; x < Math.Min(rect.Width - 6, 58); x += 8) {
-                    e.Graphics.DrawLine(accent, x, 6, x + 3, 6);
-                }
+                e.Graphics.DrawLine(accent, 0, rect.Height - 1, rect.Width, rect.Height - 1);
+                TextRenderer.DrawText(e.Graphics, _monitorTitle, titleFont,
+                    new Rectangle(8, 0, Math.Max(0, rect.Width - 16), rect.Height - 1),
+                    EveUiPalette.TextBright, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
             }
         }
 
@@ -454,14 +515,9 @@ namespace OnTopReplica {
             if (_fullscreenManager.IsFullscreen || ClientSize.Width <= 2 || ClientSize.Height <= 2)
                 return;
 
-            Rectangle outer = new Rectangle(0, 0, ClientSize.Width - 1, ClientSize.Height - 1);
-            Rectangle inner = Rectangle.Inflate(outer, -2, -2);
-            using (var outerPen = new Pen(_accentColor))
-            using (var innerPen = new Pen(EveUiPalette.BorderDark))
-            using (var glowPen = new Pen(Color.FromArgb(96, _accentColor))) {
-                graphics.DrawRectangle(outerPen, outer);
-                graphics.DrawRectangle(innerPen, inner);
-                graphics.DrawLine(glowPen, 2, TitleBarHeight, ClientSize.Width - 3, TitleBarHeight);
+            Rectangle frame = new Rectangle(1, 1, ClientSize.Width - 3, ClientSize.Height - 3);
+            using (var framePen = new Pen(EveUiPalette.Border, 1.0f)) {
+                graphics.DrawRectangle(framePen, frame);
             }
         }
 
@@ -495,6 +551,7 @@ namespace OnTopReplica {
                 _thumbnailPanel.SetThumbnailHandle(handle, region);
 
                 SetAspectRatio(_thumbnailPanel.ThumbnailPixelSize, !_fullscreenManager.IsFullscreen);
+                OnThumbnailChanged();
             }
             catch (Exception ex) {
                 Log.WriteException("Unable to set new thumbnail", ex);
@@ -509,6 +566,58 @@ namespace OnTopReplica {
             _thumbnailPanel.UnsetThumbnail();
 
             KeepAspectRatio = false;
+            OnThumbnailChanged();
+        }
+
+        public void ApplyStartupOptions(Options options) {
+            Opacity = (double)options.Opacity / 255.0;
+
+            if (!options.StartSize.HasValue && (options.StartWidth.HasValue || options.StartHeight.HasValue)) {
+                if (options.StartWidth.HasValue)
+                    options.StartSize = new Size(options.StartWidth.Value, ComputeHeightFromWidth(options.StartWidth.Value));
+                else
+                    options.StartSize = new Size(ComputeWidthFromHeight(options.StartHeight.Value), options.StartHeight.Value);
+            }
+
+            if (options.StartLocation.HasValue && options.StartSize.HasValue) {
+                StartPosition = FormStartPosition.Manual;
+                Location = options.StartLocation.Value;
+                ClientSize = options.StartSize.Value;
+            }
+            else if (options.StartLocation.HasValue) {
+                StartPosition = FormStartPosition.Manual;
+                Location = options.StartLocation.Value;
+            }
+            else if (options.StartSize.HasValue) {
+                ClientSize = options.StartSize.Value;
+            }
+
+            if (options.StartPositionLock.HasValue) {
+                ScreenPositionExtensions.SetScreenPosition(this, options.StartPositionLock.Value);
+                PositionLocked = true;
+            }
+
+            if (options.EnableClickForwarding)
+                ClickForwardingEnabled = true;
+            if (options.EnableClickThrough)
+                ClickThroughEnabled = true;
+
+            SetVisualFrameVisible(!options.DisableChrome);
+
+            if (options.Fullscreen)
+                _fullscreenManager.SwitchFullscreen();
+        }
+
+        public bool IsTrackingTarget(IntPtr handle) {
+            return CurrentThumbnailWindowHandle != null && CurrentThumbnailWindowHandle.Handle == handle;
+        }
+
+        public event EventHandler ThumbnailChanged;
+
+        private void OnThumbnailChanged() {
+            var handler = ThumbnailChanged;
+            if (handler != null)
+                handler(this, EventArgs.Empty);
         }
 
         public ThumbnailRegion SelectedThumbnailRegion {
@@ -595,6 +704,16 @@ namespace OnTopReplica {
             Win32Helper.InjectFakeMouseClick(CurrentThumbnailWindowHandle.Handle, e);
         }
 
+        private void ThumbnailPanel_MouseClick(object sender, MouseEventArgs e) {
+            if (e.Button == MouseButtons.Right) {
+                OpenContextMenu(_thumbnailPanel.PointToScreen(e.Location));
+                return;
+            }
+
+            if (e.Button == MouseButtons.Left && !ClickForwardingEnabled && !ThumbnailPanel.DrawMouseRegions)
+                SwitchToThumbnailWindow();
+        }
+
         private void WindowListManager_WindowSelected(object sender, WindowSelection e) {
             if (e.Handle == null) {
                 UnsetThumbnail();
@@ -607,6 +726,10 @@ namespace OnTopReplica {
         private void SwitchToThumbnailWindow() {
             if (CurrentThumbnailWindowHandle == null)
                 return;
+
+            if (Native.WindowManagerMethods.IsIconic(CurrentThumbnailWindowHandle.Handle)) {
+                Native.WindowManagerMethods.ShowWindow(CurrentThumbnailWindowHandle.Handle, WindowManagerMethods.ShowWindowCommand.Restore);
+            }
 
             Native.WindowManagerMethods.SetForegroundWindow(CurrentThumbnailWindowHandle.Handle);
         }
@@ -621,10 +744,8 @@ namespace OnTopReplica {
 
             _selectRegionToolStripMenuItem.Enabled = showing;
             _resizeToolStripMenuItem.Enabled = showing;
-            _chromeToolStripMenuItem.Checked = IsChromeVisible;
             _clickForwardingToolStripMenuItem.Checked = ClickForwardingEnabled;
             _clickThroughToolStripMenuItem.Checked = ClickThroughEnabled;
-            _chromeToolStripMenuItem.Enabled = showing;
             _clickThroughToolStripMenuItem.Enabled = showing;
             _clickForwardingToolStripMenuItem.Enabled = showing;
         }
@@ -671,8 +792,31 @@ namespace OnTopReplica {
             if (!_thumbnailPanel.IsShowingThumbnail)
                 return;
 
-            ThumbnailPanel.DrawMouseRegions = true;
-            ThumbnailPanel.RegionDrawn += _quickRegionDrawingHandler;
+            if (_regionForm != null && !_regionForm.IsDisposed) {
+                _regionForm.Activate();
+                return;
+            }
+
+            _regionForm = new MonitorRegionForm(this);
+            _regionForm.FormClosed += RegionForm_FormClosed;
+            _regionForm.ShowBesideMonitor();
+        }
+
+        private void Menu_RenameTitle_click(object sender, EventArgs e) {
+            using (var dialog = new ProfileNameDialog(
+                "\u4fee\u6539\u6807\u9898\u680f\u540d\u79f0",
+                "\u540d\u79f0",
+                _monitorTitle)) {
+                if (dialog.ShowDialog(this) != DialogResult.OK)
+                    return;
+
+                SetMonitorTitle(dialog.ProfileName);
+            }
+        }
+
+        private void RegionForm_FormClosed(object sender, FormClosedEventArgs e) {
+            _regionForm.FormClosed -= RegionForm_FormClosed;
+            _regionForm = null;
         }
 
         private void Menu_Resize_opening(object sender, CancelEventArgs e) {
@@ -717,7 +861,8 @@ namespace OnTopReplica {
                 Settings.Default.SavedMonitorLayouts.Add(new StoredMonitorLayout(
                     Bounds,
                     dialog.ProfileName,
-                    Screen.FromControl(this).DeviceName));
+                    Screen.FromControl(this).DeviceName,
+                    _monitorTitle));
                 Settings.Default.Save();
             }
         }
@@ -786,9 +931,18 @@ namespace OnTopReplica {
 
             Bounds = GetVisibleMonitorLayoutBounds(layout);
 
+            if (!string.IsNullOrWhiteSpace(layout.MonitorTitle))
+                SetMonitorTitle(layout.MonitorTitle);
+
             if (PositionLocked) {
                 _lockedLocation = Location;
             }
+        }
+
+        private void SetMonitorTitle(string title) {
+            _monitorTitle = title;
+            Text = _monitorTitle;
+            _titleBar.Invalidate();
         }
 
         private Rectangle GetVisibleMonitorLayoutBounds(StoredMonitorLayout layout) {
@@ -831,14 +985,6 @@ namespace OnTopReplica {
 
         private void Menu_Position_Enable(object sender, EventArgs e) {
             PositionLocked = true;
-        }
-
-        private void Menu_Reduce_click(object sender, EventArgs e) {
-            Hide();
-        }
-
-        private void Menu_Chrome_click(object sender, EventArgs e) {
-            IsChromeVisible = !IsChromeVisible;
         }
 
         private void Menu_Close_click(object sender, EventArgs e) {
@@ -973,6 +1119,10 @@ namespace OnTopReplica {
             }
         }
 
+        public bool VisualFrameVisible {
+            get { return _titleBar != null && _titleBar.Visible; }
+        }
+
         private void RefreshScreenLock() {
             if (PositionLocked && Location != _lockedLocation) {
                 Location = _lockedLocation;
@@ -1063,8 +1213,8 @@ namespace OnTopReplica {
             }
 
             private void CompleteSwitch(bool enabled) {
-                _form.GlassMargins = (!enabled) ? new Padding(-1) : Padding.Empty;
-                _form.TopMost = !enabled;
+                _form.GlassMargins = Padding.Empty;
+                _form.TopMost = true;
                 _form.SetVisualFrameVisible(!enabled);
 
                 IsFullscreen = enabled;

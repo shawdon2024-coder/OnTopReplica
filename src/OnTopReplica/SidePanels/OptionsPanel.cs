@@ -10,10 +10,49 @@ using System.Globalization;
 namespace OnTopReplica.SidePanels {
     partial class OptionsPanel : SidePanel {
 
+        EveScrollHost _scrollHost;
+        EveComboBoxOverlay _languageComboBoxOverlay;
+
         public OptionsPanel() {
             InitializeComponent();
 
             LocalizePanel();
+            groupLanguage.ForeColor = EveUiPalette.TextBright;
+            groupHotkeys.ForeColor = EveUiPalette.TextBright;
+            btnClose.Visible = false;
+            panelMain.Height = ClientSize.Height - panelMain.Top - Padding.Bottom;
+            AddLanguageComboBoxOverlay();
+            AutoScroll = false;
+            panelMain.AutoScroll = false;
+
+            _scrollHost = new EveScrollHost {
+                Dock = DockStyle.Fill
+            };
+            Controls.Remove(panelMain);
+            _scrollHost.SetContent(panelMain);
+            Controls.Add(_scrollHost);
+            _scrollHost.BringToFront();
+
+            AttachScrollHandler(panelMain);
+        }
+
+        void AddLanguageComboBoxOverlay() {
+            comboLanguage.Visible = false;
+            _languageComboBoxOverlay = new EveComboBoxOverlay {
+                ComboBox = comboLanguage,
+                Size = comboLanguage.Size,
+                Location = comboLanguage.Location,
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
+            };
+            panelMain.Controls.Add(_languageComboBoxOverlay);
+            _languageComboBoxOverlay.BringToFront();
+        }
+
+        void AttachScrollHandler(Control control) {
+            control.MouseWheel += (sender, args) => _scrollHost.ScrollBy(-(args.Delta / 3));
+            foreach (Control child in control.Controls) {
+                AttachScrollHandler(child);
+            }
         }
 
         private void LocalizePanel() {

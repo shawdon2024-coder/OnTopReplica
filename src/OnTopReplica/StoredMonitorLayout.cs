@@ -11,6 +11,13 @@ namespace OnTopReplica {
             ScreenDeviceName = screenDeviceName;
         }
 
+        public StoredMonitorLayout(Rectangle bounds, string name, string screenDeviceName, string monitorTitle) {
+            Bounds = bounds;
+            Name = name;
+            ScreenDeviceName = screenDeviceName;
+            MonitorTitle = monitorTitle;
+        }
+
         public Rectangle Bounds {
             get;
             set;
@@ -22,6 +29,11 @@ namespace OnTopReplica {
         }
 
         public string ScreenDeviceName {
+            get;
+            set;
+        }
+
+        public string MonitorTitle {
             get;
             set;
         }

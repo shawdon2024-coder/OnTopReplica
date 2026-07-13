@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using OnTopReplica.Native;
 using OnTopReplica.Properties;
@@ -13,7 +14,9 @@ using WindowsFormsAero.TaskDialog;
 
 namespace OnTopReplica {
 
-    partial class MainForm : AspectRatioForm {
+    partial class MainForm : AspectRatioForm, IThumbnailRegionHost {
+
+        static readonly Size ControlPanelSize = new Size(420, 265);
 
         //GUI elements
         ThumbnailPanel _thumbnailPanel;
@@ -26,9 +29,23 @@ namespace OnTopReplica {
         Options _startupOptions;
         bool _isExiting;
         readonly List<MonitorForm> _monitorForms = new List<MonitorForm>();
-        Button _addMonitorButton;
-        Button _settingsButton;
-        Button _exitButton;
+        MonitorForm _lastMonitorForm;
+        MonitorForm _groupMonitorForm;
+        WindowHandle _lastMonitorHandle;
+        Point _lastMonitorLocation;
+        Size _lastMonitorSize;
+        bool _lastMonitorVisualFrameVisible;
+        bool _hasLastMonitorDisplayState;
+        EveNavigationButton _addMonitorButton;
+        EveNavigationButton _settingsButton;
+        EveNavigationButton _exitButton;
+        EvePrimaryCommand _primaryMonitorCommand;
+        Label _monitorCountLabel;
+        Label _workspaceTitleLabel;
+        TableLayoutPanel _workspaceLayout;
+        Panel _workspaceContent;
+        SidePanels.OptionsPanel _embeddedSettingsPanel;
+        readonly ToolTip _controlPanelToolTip = new ToolTip();
 
         public MainForm(Options startupOptions) {
             _startupOptions = startupOptions;
@@ -53,6 +70,8 @@ namespace OnTopReplica {
 
             InitializeControlPanel();
 
+            RemoveRightClickMenuImages(menuContext, menuWindows, menuOpacity, menuResize, menuFullscreenContext);
+
             //Set native renderer on context menus
             Asztal.Szótár.NativeToolStripRenderer.SetToolStripRenderer(
                 menuContext, menuWindows, menuOpacity, menuResize, menuFullscreenContext
@@ -71,7 +90,7 @@ namespace OnTopReplica {
 
             //Window init
             KeepAspectRatio = false;
-            GlassMargins = new Padding(-1);
+            GlassMargins = Padding.Empty;
 
             //Managers
             _msgPumpManager.Initialize(this);
@@ -89,6 +108,8 @@ namespace OnTopReplica {
             Log.Write("Main form shown");
             base.OnShown(e);
 
+            Program.Platform.OnFormShown(this);
+
             //Apply startup options
             _startupOptions.Apply(this);
         }
@@ -104,7 +125,9 @@ namespace OnTopReplica {
                 return;
             }
 
+            CloseEmbeddedSettings();
             _msgPumpManager.Dispose();
+            CaptureLastMonitorState();
             CloseMonitorForms();
             Program.Platform.CloseForm(this);
         }
@@ -141,33 +164,6 @@ namespace OnTopReplica {
                 ClickThroughEnabled = false;
             }
 
-            Program.Platform.RestoreForm(this);
-        }
-
-        protected override void OnDeactivate(EventArgs e) {
-            base.OnDeactivate(e);
-
-            //HACK: sometimes, even if TopMost is true, the window loses its "always on top" status.
-            //  This is a fix attempt that probably won't work...
-            if (!FullscreenManager.IsFullscreen) { //fullscreen mode doesn't use TopMost
-                TopMost = false;
-                TopMost = true;
-            }
-        }
-
-        protected override void OnMouseWheel(MouseEventArgs e) {
-            base.OnMouseWheel(e);
-
-            if (!FullscreenManager.IsFullscreen) {
-                if (_thumbnailPanel.IsShowingThumbnail) {
-                    SetAspectRatio(_thumbnailPanel.ThumbnailPixelSize, false);
-                }
-
-                int change = (int)(e.Delta / 6.0); //assumes a mouse wheel "tick" is in the 80-120 range
-                AdjustSize(change);
-
-                RefreshScreenLock();
-            }
         }
 
         protected override void OnMouseDoubleClick(MouseEventArgs e) {
@@ -246,6 +242,7 @@ namespace OnTopReplica {
                         RefreshClickThroughComeBack();
                         return;
                     }
+
                     break;
             }
 
@@ -324,8 +321,8 @@ namespace OnTopReplica {
         /// </summary>
         /// <param name="handle">Handle to the window to clone.</param>
         /// <param name="region">Region of the window to clone or null.</param>
-        public void SetThumbnail(WindowHandle handle, ThumbnailRegion region) {
-            CreateMonitorForm(handle, region);
+        public MonitorForm SetThumbnail(WindowHandle handle, ThumbnailRegion region) {
+            return CreateMonitorForm(handle, region);
         }
 
         public MonitorForm CreateMonitorForm(WindowHandle handle, ThumbnailRegion region) {
@@ -334,8 +331,11 @@ namespace OnTopReplica {
 
                 var monitorForm = new MonitorForm(handle, region);
                 monitorForm.FormClosed += MonitorForm_FormClosed;
+                monitorForm.ThumbnailChanged += MonitorForm_ThumbnailChanged;
                 _monitorForms.Add(monitorForm);
-                monitorForm.Show(this);
+                _lastMonitorForm = monitorForm;
+                monitorForm.Show();
+                UpdateMonitorCount();
 
                 return monitorForm;
             }
@@ -355,23 +355,53 @@ namespace OnTopReplica {
             if (handles.Count == 0)
                 return;
 
-            //At last one thumbnail
-            SetThumbnail(handles[0], null);
+            _msgPumpManager.Get<MessagePumpProcessors.GroupSwitchManager>().Disable();
+            _groupMonitorForm = CreateMonitorForm(handles[0], null);
+            if (_groupMonitorForm == null)
+                return;
 
             //Handle if no real group
             if (handles.Count == 1)
                 return;
 
-            CurrentThumbnailWindowHandle = null;
             _msgPumpManager.Get<MessagePumpProcessors.GroupSwitchManager>().EnableGroupMode(handles);
+        }
+
+        public void SetGroupMonitorThumbnail(WindowHandle handle) {
+            if (_groupMonitorForm == null || _groupMonitorForm.IsDisposed)
+                return;
+
+            _groupMonitorForm.SetThumbnail(handle, null);
+        }
+
+        public void HandleTargetWindowDestroyed(IntPtr handle) {
+            bool groupTargetDestroyed = (_groupMonitorForm != null &&
+                !_groupMonitorForm.IsDisposed &&
+                _groupMonitorForm.IsTrackingTarget(handle));
+
+            foreach (var monitorForm in _monitorForms.ToArray()) {
+                if (!monitorForm.IsDisposed && monitorForm.IsTrackingTarget(handle))
+                    monitorForm.UnsetThumbnail();
+            }
+
+            if (groupTargetDestroyed) {
+                _msgPumpManager.Get<MessagePumpProcessors.GroupSwitchManager>().Disable();
+                _groupMonitorForm = null;
+            }
         }
 
         /// <summary>
         /// Disables the cloned thumbnail.
         /// </summary>
         public void UnsetThumbnail() {
-            CurrentThumbnailWindowHandle = null;
+            foreach (var monitorForm in _monitorForms.ToArray()) {
+                if (!monitorForm.IsDisposed)
+                    monitorForm.UnsetThumbnail();
+            }
 
+            _lastMonitorForm = null;
+            _lastMonitorHandle = null;
+            _hasLastMonitorDisplayState = false;
             KeepAspectRatio = false;
         }
 
@@ -452,113 +482,263 @@ namespace OnTopReplica {
             BackColor = EveUiPalette.Background;
             ForeColor = EveUiPalette.Text;
             Font = new Font(SystemFonts.MessageBoxFont.FontFamily, 9.0f, FontStyle.Regular);
-            MinimumSize = new Size(300, 220);
-            ClientSize = new Size(Math.Max(ClientSize.Width, 326), Math.Max(ClientSize.Height, 234));
+            MinimumSize = ControlPanelSize;
+            MaximumSize = ControlPanelSize;
+            ClientSize = ControlPanelSize;
 
-            var panel = new TableLayoutPanel {
+            var frame = new EveFramePanel {
+                Dock = DockStyle.Fill,
+                Padding = new Padding(2)
+            };
+
+            var layout = new TableLayoutPanel {
+                Dock = DockStyle.Fill,
+                ColumnCount = 2,
+                RowCount = 3,
+                BackColor = EveUiPalette.Background,
+                Padding = new Padding(1)
+            };
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 42F));
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 32F));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 1F));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+            var header = new EveTitleBar {
+                Dock = DockStyle.Fill,
+                Text = string.Format("OnTopReplica v{0}", Application.ProductVersion),
+                Subtitle = string.Empty
+            };
+            header.MouseDown += TitleBar_MouseDown;
+            header.MouseClick += TitleBar_MouseClick;
+
+            var minimizeButton = CreateNavigationButton(EveGlyph.Minimize, "最小化到任务栏", false, false);
+            minimizeButton.Dock = DockStyle.Right;
+            minimizeButton.Width = 48;
+            minimizeButton.GlyphSize = 19;
+            minimizeButton.Margin = Padding.Empty;
+            minimizeButton.Click += (sender, args) => WindowState = FormWindowState.Minimized;
+
+            var closeToTrayButton = CreateNavigationButton(EveGlyph.Close, "隐藏到通知区域", false, false);
+            closeToTrayButton.Dock = DockStyle.Right;
+            closeToTrayButton.Width = 48;
+            closeToTrayButton.GlyphSize = 19;
+            closeToTrayButton.Margin = Padding.Empty;
+            closeToTrayButton.Click += (sender, args) => Program.Platform.HideForm(this);
+            header.Controls.Add(minimizeButton);
+            header.Controls.Add(closeToTrayButton);
+
+            var rail = new TableLayoutPanel {
                 Dock = DockStyle.Fill,
                 ColumnCount = 1,
-                RowCount = 5,
-                Padding = new Padding(14, 12, 14, 14),
-                BackColor = EveUiPalette.Background
+                RowCount = 4,
+                Padding = new Padding(3, 10, 3, 3),
+                BackColor = EveUiPalette.TitleBar
             };
-            panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 58F));
-            panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
-            panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
-            panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
-            panel.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            rail.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            rail.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
+            rail.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
+            rail.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
+            rail.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
-            var header = new Panel {
-                Dock = DockStyle.Fill,
-                Margin = new Padding(0, 0, 0, 10),
-                BackColor = EveUiPalette.Panel
-            };
-            header.Paint += ControlPanelHeader_Paint;
+            _addMonitorButton = CreateNavigationButton(EveGlyph.Monitor, "新增监视窗口", true, false);
+            _addMonitorButton.Click += MonitorDashboardButton_Click;
 
-            var title = new Label {
-                Dock = DockStyle.Top,
-                Height = 26,
-                Text = "OnTopReplica",
-                Font = new Font(Font.FontFamily, 13.0f, FontStyle.Bold),
-                ForeColor = EveUiPalette.TextBright,
-                BackColor = Color.Transparent,
-                Padding = new Padding(10, 6, 10, 0)
-            };
-
-            var version = new Label {
-                Dock = DockStyle.Top,
-                Height = 21,
-                Text = string.Format("CONTROL PANEL  {0}", Application.ProductVersion),
-                Font = new Font(Font.FontFamily, 8.0f, FontStyle.Regular),
-                ForeColor = EveUiPalette.TextMuted,
-                BackColor = Color.Transparent,
-                Padding = new Padding(11, 0, 10, 0)
-            };
-            header.Controls.Add(version);
-            header.Controls.Add(title);
-
-            _addMonitorButton = CreateControlButton("新增监视窗口", Resources.list);
-            _addMonitorButton.Click += AddMonitorButton_Click;
-
-            _settingsButton = CreateControlButton(Strings.MenuSettings, Resources.xiao_wrench);
+            _settingsButton = CreateNavigationButton(EveGlyph.Settings, Strings.MenuSettings, false, false);
+            _settingsButton.GlyphSize = 22;
             _settingsButton.Click += (sender, args) => ShowSettingsPanel();
 
-            _exitButton = CreateControlButton(Strings.MenuClose, Resources.close_new);
+            _exitButton = CreateNavigationButton(EveGlyph.Exit, Strings.MenuClose, false, true);
+            _exitButton.GlyphSize = 22;
             _exitButton.Click += (sender, args) => ExitApplication();
 
-            panel.Controls.Add(header, 0, 0);
-            panel.Controls.Add(_addMonitorButton, 0, 1);
-            panel.Controls.Add(_settingsButton, 0, 2);
-            panel.Controls.Add(_exitButton, 0, 3);
+            rail.Controls.Add(_addMonitorButton, 0, 0);
+            rail.Controls.Add(_settingsButton, 0, 1);
+            rail.Controls.Add(_exitButton, 0, 2);
 
-            Controls.Add(panel);
+            var workspace = new TableLayoutPanel {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 4,
+                Padding = new Padding(18, 16, 18, 12),
+                BackColor = EveUiPalette.Background
+            };
+            _workspaceLayout = workspace;
+            workspace.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            workspace.RowStyles.Add(new RowStyle(SizeType.Absolute, 18F));
+            workspace.RowStyles.Add(new RowStyle(SizeType.Absolute, 18F));
+            workspace.RowStyles.Add(new RowStyle(SizeType.Absolute, 64F));
+            workspace.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+            _workspaceTitleLabel = new Label {
+                Dock = DockStyle.Fill,
+                Text = "监视控制",
+                Font = new Font(Font.FontFamily, 8.0f, FontStyle.Bold),
+                ForeColor = EveUiPalette.TextBright,
+                TextAlign = ContentAlignment.MiddleLeft
+            };
+            _monitorCountLabel = new Label {
+                Dock = DockStyle.Fill,
+                Font = new Font(Font.FontFamily, 7.5f, FontStyle.Regular),
+                ForeColor = EveUiPalette.TextMuted,
+                TextAlign = ContentAlignment.MiddleLeft
+            };
+            _primaryMonitorCommand = new EvePrimaryCommand {
+                Dock = DockStyle.Fill,
+                Margin = new Padding(0, 5, 0, 0),
+                Text = "新增监视窗口",
+                Detail = "目标窗口",
+                Glyph = EveGlyph.Monitor
+            };
+            _primaryMonitorCommand.MouseClick += AddMonitorButton_MouseClick;
+
+            _workspaceContent = new Panel {
+                Dock = DockStyle.Fill,
+                AutoScroll = true,
+                BackColor = EveUiPalette.Background
+            };
+
+            workspace.Controls.Add(_workspaceTitleLabel, 0, 0);
+            workspace.Controls.Add(_monitorCountLabel, 0, 1);
+            workspace.Controls.Add(_primaryMonitorCommand, 0, 2);
+            workspace.Controls.Add(_workspaceContent, 0, 3);
+
+            var titleDivider = new Panel {
+                Dock = DockStyle.Fill,
+                BackColor = EveUiPalette.Border,
+                Margin = Padding.Empty
+            };
+
+            layout.Controls.Add(header, 0, 0);
+            layout.SetColumnSpan(header, 2);
+            layout.Controls.Add(titleDivider, 0, 1);
+            layout.SetColumnSpan(titleDivider, 2);
+            layout.Controls.Add(rail, 0, 2);
+            layout.Controls.Add(workspace, 1, 2);
+
+            frame.Controls.Add(layout);
+            Controls.Add(frame);
+            UpdateMonitorCount();
         }
 
-        private Button CreateControlButton(string text, Image image) {
-            var button = new Button {
-                Text = text,
-                Image = image,
+        private EveNavigationButton CreateNavigationButton(EveGlyph glyph, string toolTip, bool active, bool destructive) {
+            var button = new EveNavigationButton {
+                Glyph = glyph,
+                IsActive = active,
+                IsDestructive = destructive,
                 Dock = DockStyle.Fill,
-                Height = 32,
-                Margin = new Padding(0, 0, 0, 7),
-                Padding = new Padding(10, 0, 10, 0),
-                FlatStyle = FlatStyle.Flat,
-                BackColor = EveUiPalette.Button,
-                ForeColor = EveUiPalette.Text,
-                ImageAlign = ContentAlignment.MiddleLeft,
-                TextAlign = ContentAlignment.MiddleCenter,
-                AutoEllipsis = true,
-                UseVisualStyleBackColor = false
+                Margin = new Padding(0, 0, 0, 4)
             };
-            button.FlatAppearance.BorderColor = EveUiPalette.Border;
-            button.FlatAppearance.MouseOverBackColor = EveUiPalette.ButtonHover;
-            button.FlatAppearance.MouseDownBackColor = EveUiPalette.ButtonPressed;
+            _controlPanelToolTip.SetToolTip(button, toolTip);
             return button;
         }
 
-        private void ControlPanelHeader_Paint(object sender, PaintEventArgs e) {
-            var rect = ((Control)sender).ClientRectangle;
-            using (var border = new Pen(EveUiPalette.Border))
-            using (var accent = new Pen(EveUiPalette.Accent)) {
-                e.Graphics.DrawRectangle(border, 0, 0, rect.Width - 1, rect.Height - 1);
-                e.Graphics.DrawLine(accent, 1, rect.Height - 2, rect.Width - 2, rect.Height - 2);
+        private void TitleBar_MouseDown(object sender, MouseEventArgs e) {
+            if (e.Button != MouseButtons.Left)
+                return;
+
+            ReleaseCapture();
+            MessagingMethods.SendMessage(Handle, WM.NCLBUTTONDOWN, new IntPtr(HT.CAPTION), IntPtr.Zero);
+        }
+
+        private void TitleBar_MouseClick(object sender, MouseEventArgs e) {
+            if (e.Button == MouseButtons.Right)
+                OpenContextMenu(MousePosition);
+        }
+
+        [DllImport("user32.dll")]
+        private static extern bool ReleaseCapture();
+
+        private void AddMonitorButton_MouseClick(object sender, MouseEventArgs e) {
+            if (e.Button != MouseButtons.Left || _primaryMonitorCommand == null)
+                return;
+
+            ShowMonitorDashboard();
+            menuWindows.Show(_primaryMonitorCommand, new Point(_primaryMonitorCommand.ClientSize.Width, 0));
+        }
+
+        private void MonitorDashboardButton_Click(object sender, EventArgs e) {
+            ShowMonitorDashboard();
+        }
+
+        private void ShowMonitorDashboard() {
+            CloseEmbeddedSettings();
+            SetWorkspaceLayout(false);
+            _addMonitorButton.IsActive = true;
+            _settingsButton.IsActive = false;
+            _workspaceTitleLabel.Visible = true;
+            _monitorCountLabel.Visible = true;
+            _primaryMonitorCommand.Visible = true;
+        }
+
+        private void ShowEmbeddedSettings() {
+            if (_workspaceContent == null)
+                return;
+
+            _addMonitorButton.IsActive = false;
+            _settingsButton.IsActive = true;
+            _workspaceTitleLabel.Visible = false;
+            _monitorCountLabel.Visible = false;
+            _primaryMonitorCommand.Visible = false;
+            SetWorkspaceLayout(true);
+
+            if (_embeddedSettingsPanel != null)
+                return;
+
+            _embeddedSettingsPanel = new SidePanels.OptionsPanel {
+                Dock = DockStyle.Fill,
+                MinimumSize = Size.Empty
+            };
+            _embeddedSettingsPanel.RequestClosing += EmbeddedSettings_RequestClosing;
+            _workspaceContent.Controls.Add(_embeddedSettingsPanel);
+            _embeddedSettingsPanel.OnFirstShown(this);
+        }
+
+        private void EmbeddedSettings_RequestClosing(object sender, EventArgs e) {
+            ShowMonitorDashboard();
+        }
+
+        private void CloseEmbeddedSettings() {
+            if (_embeddedSettingsPanel == null)
+                return;
+
+            _embeddedSettingsPanel.RequestClosing -= EmbeddedSettings_RequestClosing;
+            _embeddedSettingsPanel.OnClosing(this);
+            _workspaceContent.Controls.Remove(_embeddedSettingsPanel);
+            _embeddedSettingsPanel.Dispose();
+            _embeddedSettingsPanel = null;
+        }
+
+        private void SetWorkspaceLayout(bool settingsVisible) {
+            if (_workspaceLayout == null)
+                return;
+
+            _workspaceLayout.RowStyles[0].Height = settingsVisible ? 0F : 18F;
+            _workspaceLayout.RowStyles[1].Height = settingsVisible ? 0F : 18F;
+            _workspaceLayout.RowStyles[2].Height = settingsVisible ? 0F : 64F;
+            _workspaceLayout.RowStyles[3].SizeType = SizeType.Percent;
+            _workspaceLayout.RowStyles[3].Height = 100F;
+        }
+
+        private static void RemoveRightClickMenuImages(params ContextMenuStrip[] menus) {
+            foreach (ContextMenuStrip menu in menus) {
+                menu.ShowImageMargin = false;
+                RemoveMenuItemImages(menu.Items);
             }
         }
 
-        private void AddMonitorButton_Click(object sender, EventArgs e) {
-            ShowMonitorSelectionMenu(_addMonitorButton);
-        }
+        private static void RemoveMenuItemImages(ToolStripItemCollection items) {
+            foreach (ToolStripItem item in items) {
+                item.Image = null;
 
-        private void ShowMonitorSelectionMenu(Control anchor) {
-            Point location = (anchor != null)
-                ? new Point(0, anchor.Height)
-                : PointToClient(MousePosition);
+                var menuItem = item as ToolStripMenuItem;
+                var dropDown = menuItem == null ? null : menuItem.DropDown as ToolStripDropDownMenu;
+                if (dropDown == null)
+                    continue;
 
-            if (anchor != null)
-                menuWindows.Show(anchor, location);
-            else
-                menuWindows.Show(this, location);
+                dropDown.ShowImageMargin = false;
+                RemoveMenuItemImages(dropDown.Items);
+            }
         }
 
         private void WindowListManager_WindowSelected(object sender, WindowSelection e) {
@@ -573,8 +753,69 @@ namespace OnTopReplica {
             var monitorForm = sender as MonitorForm;
             if (monitorForm != null) {
                 monitorForm.FormClosed -= MonitorForm_FormClosed;
+                monitorForm.ThumbnailChanged -= MonitorForm_ThumbnailChanged;
                 _monitorForms.Remove(monitorForm);
+                if (ReferenceEquals(_lastMonitorForm, monitorForm))
+                    _lastMonitorForm = FindLastMonitorWithThumbnail();
+                if (ReferenceEquals(_groupMonitorForm, monitorForm)) {
+                    _groupMonitorForm = null;
+                    _msgPumpManager.Get<MessagePumpProcessors.GroupSwitchManager>().Disable();
+                }
+                UpdateMonitorCount();
             }
+        }
+
+        private void MonitorForm_ThumbnailChanged(object sender, EventArgs e) {
+            var monitorForm = sender as MonitorForm;
+            if (monitorForm == null)
+                return;
+
+            if (monitorForm.CurrentThumbnailWindowHandle != null) {
+                _lastMonitorForm = monitorForm;
+                CaptureLastMonitorState();
+            }
+            else if (ReferenceEquals(_lastMonitorForm, monitorForm)) {
+                _lastMonitorForm = FindLastMonitorWithThumbnail();
+                if (_lastMonitorForm != null)
+                    CaptureLastMonitorState();
+                else if (!_isExiting) {
+                    _lastMonitorHandle = null;
+                    _hasLastMonitorDisplayState = false;
+                }
+            }
+        }
+
+        private void CaptureLastMonitorState() {
+            var monitorForm = _lastMonitorForm;
+            if (monitorForm == null || monitorForm.IsDisposed || monitorForm.CurrentThumbnailWindowHandle == null)
+                monitorForm = FindLastMonitorWithThumbnail();
+
+            if (monitorForm == null)
+                return;
+
+            _lastMonitorForm = monitorForm;
+            _lastMonitorHandle = monitorForm.CurrentThumbnailWindowHandle;
+            _lastMonitorLocation = monitorForm.Location;
+            _lastMonitorSize = monitorForm.ClientSize;
+            _lastMonitorVisualFrameVisible = monitorForm.VisualFrameVisible;
+            _hasLastMonitorDisplayState = true;
+        }
+
+        private MonitorForm FindLastMonitorWithThumbnail() {
+            for (int i = _monitorForms.Count - 1; i >= 0; i--) {
+                var monitorForm = _monitorForms[i];
+                if (!monitorForm.IsDisposed && monitorForm.CurrentThumbnailWindowHandle != null)
+                    return monitorForm;
+            }
+
+            return null;
+        }
+
+        private void UpdateMonitorCount() {
+            if (_monitorCountLabel == null)
+                return;
+
+            _monitorCountLabel.Text = string.Format("{0:00} 个监视窗口在线", _monitorForms.Count);
         }
 
         private void CloseMonitorForms() {
@@ -620,8 +861,31 @@ namespace OnTopReplica {
         /// Retrieves the window handle of the currently cloned thumbnail.
         /// </summary>
         public WindowHandle CurrentThumbnailWindowHandle {
-            get;
-            private set;
+            get {
+                if (_lastMonitorForm == null || _lastMonitorForm.IsDisposed)
+                    _lastMonitorForm = FindLastMonitorWithThumbnail();
+
+                if (_lastMonitorForm != null && _lastMonitorForm.CurrentThumbnailWindowHandle != null)
+                    return _lastMonitorForm.CurrentThumbnailWindowHandle;
+
+                return _lastMonitorHandle;
+            }
+        }
+
+        public bool HasLastMonitorDisplayState {
+            get { return _hasLastMonitorDisplayState; }
+        }
+
+        public Point LastMonitorLocation {
+            get { return _lastMonitorLocation; }
+        }
+
+        public Size LastMonitorSize {
+            get { return _lastMonitorSize; }
+        }
+
+        public bool LastMonitorVisualFrameVisible {
+            get { return _lastMonitorVisualFrameVisible; }
         }
 
         #endregion

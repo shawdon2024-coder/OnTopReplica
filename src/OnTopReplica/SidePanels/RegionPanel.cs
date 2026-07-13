@@ -7,6 +7,8 @@ namespace OnTopReplica.SidePanels {
 
 	partial class RegionPanel : SidePanel {
 
+        IThumbnailRegionHost _regionHost;
+
 		public RegionPanel() {
 			InitializeComponent();
 
@@ -94,22 +96,38 @@ namespace OnTopReplica.SidePanels {
         public override void OnFirstShown(MainForm form) {
             base.OnFirstShown(form);
 
+            Attach(form);
+        }
+
+        public void Attach(IThumbnailRegionHost regionHost) {
+            if (_regionHost != null)
+                Detach();
+
+            _regionHost = regionHost;
+
             //Init shown region if current thumbnail is clipped to region
-            if (form.SelectedThumbnailRegion != null) {
-                SetRegion(form.SelectedThumbnailRegion);
+            if (_regionHost.SelectedThumbnailRegion != null) {
+                SetRegion(_regionHost.SelectedThumbnailRegion);
             }
 
             //Enable region drawing
-            form.ThumbnailPanel.DrawMouseRegions = true;
-            form.ThumbnailPanel.RegionDrawn += _regionDrawnHandler;
+            _regionHost.ThumbnailPanel.DrawMouseRegions = true;
+            _regionHost.ThumbnailPanel.RegionDrawn += _regionDrawnHandler;
         }
 
         public override void OnClosing(MainForm form) {
             base.OnClosing(form);
             
-            //Reset region drawing
-            form.ThumbnailPanel.DrawMouseRegions = false;
-            form.ThumbnailPanel.RegionDrawn -= _regionDrawnHandler;
+            Detach();
+        }
+
+        public void Detach() {
+            if (_regionHost == null)
+                return;
+
+            _regionHost.ThumbnailPanel.DrawMouseRegions = false;
+            _regionHost.ThumbnailPanel.RegionDrawn -= _regionDrawnHandler;
+            _regionHost = null;
         }
 
         void ThumbnailPanel_RegionDrawn(object sender, ThumbnailRegion region) {
@@ -217,7 +235,7 @@ namespace OnTopReplica.SidePanels {
         /// <param name="regionBounds">Region bounds.</param>
         protected virtual void OnRegionSet(ThumbnailRegion region) {
             //Forward region to thumbnail
-            ParentMainForm.SelectedThumbnailRegion = region;
+            _regionHost.SelectedThumbnailRegion = region;
 
             //Have region, allowed to save
             buttonSave.Enabled = true;
@@ -231,7 +249,7 @@ namespace OnTopReplica.SidePanels {
         
 		private void Reset_click(object sender, EventArgs e) {
 			Reset();
-            ParentMainForm.SelectedThumbnailRegion = null;
+            _regionHost.SelectedThumbnailRegion = null;
 		}
 
 		private void Delete_click(object sender, EventArgs e) {
@@ -246,9 +264,15 @@ namespace OnTopReplica.SidePanels {
 		}
 
 		private void Save_click(object sender, EventArgs e) {
-			//Display textbox instead of button
-            buttonSave.Enabled = buttonDelete.Enabled = false;
+			if (textRegionName.Visible) {
+                Save_confirm(sender, e);
+                return;
+            }
+
+            buttonDelete.Enabled = false;
 			textRegionName.Visible = true;
+            textRegionName.Text = string.Empty;
+            buttonSave.Enabled = false;
 			textRegionName.Focus();
 		}
 
@@ -272,6 +296,11 @@ namespace OnTopReplica.SidePanels {
             buttonSave.Enabled = buttonDelete.Enabled = true;
 			buttonSave.Focus();
 		}
+
+        private void RegionNameTextChanged(object sender, EventArgs e) {
+            if (textRegionName.Visible)
+                buttonSave.Enabled = !string.IsNullOrWhiteSpace(textRegionName.Text);
+        }
 
         // Used to signal to the value change handler that all events should be temporarily ignored.
         bool _ignoreValueChanges = false;
@@ -305,9 +334,9 @@ namespace OnTopReplica.SidePanels {
             var region = ConstructCurrentRegion();
             region.Relative = !region.Relative; //this must be reversed because the GUI has already switched state when calling ConstructCurrentRegion()
             if (checkRelative.Checked)
-                region.SwitchToRelative(ParentMainForm.ThumbnailPanel.ThumbnailOriginalSize);
+                region.SwitchToRelative(_regionHost.ThumbnailPanel.ThumbnailOriginalSize);
             else
-                region.SwitchToAbsolute(ParentMainForm.ThumbnailPanel.ThumbnailOriginalSize);
+                region.SwitchToAbsolute(_regionHost.ThumbnailPanel.ThumbnailOriginalSize);
 
             //Update GUI
             SetRegion(region);

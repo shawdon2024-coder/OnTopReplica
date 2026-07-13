@@ -8,6 +8,12 @@ namespace OnTopReplica {
     
     class HotKeyTextBox : TextBox {
 
+        public HotKeyTextBox() {
+            BorderStyle = BorderStyle.None;
+            BackColor = System.Drawing.Color.FromArgb(18, 30, 34);
+            ForeColor = EveUiPalette.TextBright;
+        }
+
         protected override void OnCreateControl() {
             ReadOnly = true;
 

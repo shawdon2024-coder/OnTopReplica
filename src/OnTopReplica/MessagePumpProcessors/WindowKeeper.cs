@@ -12,20 +12,12 @@ namespace OnTopReplica.MessagePumpProcessors {
     class WindowKeeper : BaseMessagePumpProcessor {
 
         public override bool Process(ref Message msg) {
-            if (Form.CurrentThumbnailWindowHandle != null &&
-                msg.Msg == HookMethods.WM_SHELLHOOKMESSAGE) {
+            if (msg.Msg == HookMethods.WM_SHELLHOOKMESSAGE) {
                 int hookCode = msg.WParam.ToInt32();
 
                 if (hookCode == HookMethods.HSHELL_WINDOWDESTROYED) {
-                    //Check whether the destroyed window is the one we were cloning
                     IntPtr destroyedHandle = msg.LParam;
-                    if (destroyedHandle == Form.CurrentThumbnailWindowHandle.Handle) {
-                        //Disable group switch mode, since a window of the group has been destroyed
-                        Form.MessagePumpManager.Get<GroupSwitchManager>().Disable();
-
-                        //Disable cloning
-                        Form.UnsetThumbnail();
-                    }
+                    Form.HandleTargetWindowDestroyed(destroyedHandle);
                 }
             }
 

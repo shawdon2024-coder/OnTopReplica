@@ -21,19 +21,21 @@ namespace OnTopReplica {
         ContextMenuStrip _contextMenu;
 
         private void Install() {
-            _contextMenu = new ContextMenuStrip();
+            _contextMenu = new ContextMenuStrip {
+                RenderMode = ToolStripRenderMode.System,
+                ShowImageMargin = false
+            };
             _contextMenu.Items.AddRange(new ToolStripItem[] {
-                new ToolStripMenuItem(Strings.MenuOpen, Resources.icon, TaskIconOpen_click) {
+                new ToolStripMenuItem(Strings.MenuOpen, null, TaskIconOpen_click) {
                     ToolTipText = Strings.MenuOpenTT,
                 },
                 new ToolStripMenuItem(Strings.MenuSettings, null, TaskIconSettings_click){
                     ToolTipText = Strings.MenuSettingsTT
                 },
-                new ToolStripMenuItem(Strings.MenuClose, Resources.close_new, TaskIconExit_click){
+                new ToolStripMenuItem(Strings.MenuClose, null, TaskIconExit_click){
                     ToolTipText = Strings.MenuCloseTT
                 }
             });
-            Asztal.Szótár.NativeToolStripRenderer.SetToolStripRenderer(_contextMenu);
 
             _taskIcon = new NotifyIcon {
                 Text = Strings.ApplicationName,

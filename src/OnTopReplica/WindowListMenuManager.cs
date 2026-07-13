@@ -25,6 +25,7 @@ namespace OnTopReplica {
             _owner = owner;
             _windowsMenu = windowsMenu;
             _currentSelectionProvider = currentSelectionProvider;
+            _windowsMenu.ShowImageMargin = false;
 
             WindowSeeker = new TaskWindowSeeker() {
                 OwnerHandle = owner.Handle,
@@ -71,15 +72,9 @@ namespace OnTopReplica {
                 else
                     tsi.Text = h.Title;
 
-                //Icon
-                if (h.Icon != null) {
-                    try {
-                        tsi.Image = h.Icon.ToBitmap();
-                    }
-                    catch (Exception) {
-                        tsi.Image = null;
-                    }
-                }
+                var dropDown = tsi.DropDown as ToolStripDropDownMenu;
+                if (dropDown != null)
+                    dropDown.ShowImageMargin = false;
 
                 //Check if this is the currently displayed window
                 tsi.Checked = h.Equals(currentSelection);
@@ -100,7 +95,6 @@ namespace OnTopReplica {
             //No region
             var nullRegionItem = new ToolStripMenuItem(Strings.MenuWindowsWholeRegion);
             nullRegionItem.Tag = parentHandle;
-            nullRegionItem.Image = Resources.regions;
             nullRegionItem.Click += MenuWindowClickHandler;
             parent.DropDownItems.Add(nullRegionItem);
 
@@ -123,7 +117,7 @@ namespace OnTopReplica {
             }
 
             parent.DropDownItems.Add(new ToolStripSeparator());
-            parent.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuManageRegions, Resources.xiao_wrench, MenuManageRegionsClickHandler));
+            parent.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuManageRegions, null, MenuManageRegionsClickHandler));
         }
 
         private bool IsFilteredSystemWindow(WindowHandle handle) {

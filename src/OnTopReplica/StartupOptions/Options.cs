@@ -100,10 +100,9 @@ namespace OnTopReplica.StartupOptions {
         public void Apply(MainForm form) {
             Log.Write("Applying command line launch parameters");
 
-            form.Opacity = (double)Opacity / 255.0;
-
             //Seek handle for thumbnail cloning
             WindowHandle handle = null;
+            MonitorForm monitorForm = null;
             if (WindowId.HasValue) {
                 handle = WindowHandle.FromHandle(WindowId.Value);
             }
@@ -126,13 +125,20 @@ namespace OnTopReplica.StartupOptions {
                 handle = seeker.Windows.FirstOrDefault();
             }
 
-            if (StartPositionLock.HasValue) {
-                form.PositionLock = StartPositionLock.Value;
-            }
-
             //Clone any found handle (this applies thumbnail and aspect ratio)
             if (handle != null) {
-                form.SetThumbnail(handle, Region);
+                monitorForm = form.SetThumbnail(handle, Region);
+            }
+
+            if (monitorForm != null) {
+                monitorForm.ApplyStartupOptions(this);
+                return;
+            }
+
+            form.Opacity = (double)Opacity / 255.0;
+
+            if (StartPositionLock.HasValue) {
+                form.PositionLock = StartPositionLock.Value;
             }
 
             //Adaptive size handling

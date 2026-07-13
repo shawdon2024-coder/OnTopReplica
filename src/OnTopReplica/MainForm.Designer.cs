@@ -516,7 +516,7 @@
             this.BackColor = System.Drawing.SystemColors.Control;
             this.ClientSize = new System.Drawing.Size(326, 234);
             this.ControlBox = false;
-            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.SizableToolWindow;
+            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
             this.HideCaption = true;
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.MaximizeBox = false;
@@ -524,7 +524,7 @@
             this.MinimumSize = new System.Drawing.Size(44, 44);
             this.Name = "MainForm";
             this.Text = "OnTopReplica";
-            this.TopMost = true;
+            this.TopMost = false;
             this.menuContext.ResumeLayout(false);
             this.menuWindows.ResumeLayout(false);
             this.menuOpacity.ResumeLayout(false);

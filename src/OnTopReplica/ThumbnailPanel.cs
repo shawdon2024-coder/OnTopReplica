@@ -6,6 +6,7 @@ using WindowsFormsAero.Dwm;
 using System.Drawing;
 using System.Windows.Forms.VisualStyles;
 using OnTopReplica.Native;
+using System.Runtime.InteropServices;
 
 namespace OnTopReplica {
 
@@ -14,15 +15,31 @@ namespace OnTopReplica {
         //DWM Thumbnail stuff
         Thumbnail _thumbnail = null;
 
+        const uint PW_CLIENTONLY = 0x00000001;
+        const uint PW_RENDERFULLCONTENT = 0x00000002;
+
+        readonly Timer _bitmapCaptureTimer;
+        Bitmap _bitmapCaptureFrame;
+        IntPtr _bitmapCaptureWindow;
+        bool _hasBitmapCaptureFrame;
+        bool _initialCaptureRequiresReminimize;
+        bool _dwmThumbnailVisible = true;
+        bool _useBitmapCapture;
+        bool _showPlaceholderLabel = true;
+
         //Labels
         WindowsFormsAero.ThemeLabel _labelGlass;
 
         public ThumbnailPanel() {
             InitFormComponents();
+
+            _bitmapCaptureTimer = new Timer { Interval = 100 };
+            _bitmapCaptureTimer.Tick += BitmapCaptureTimer_Tick;
         }
 
         private void InitFormComponents() {
             BackColor = Color.Black;
+            DoubleBuffered = true;
 
             //Themed Label
             _labelGlass = new WindowsFormsAero.ThemeLabel {
@@ -53,6 +70,7 @@ namespace OnTopReplica {
                 _currentRegion = value;
                 _regionEnabled = (value != null);
                 UpdateThubmnail();
+                Invalidate();
             }
         }
 
@@ -105,8 +123,21 @@ namespace OnTopReplica {
 
                 //Refresh gui
                 UpdateThubmnail();
-                _labelGlass.Visible = !value;
+                _labelGlass.Visible = _showPlaceholderLabel && !value;
                 this.Invalidate();
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets whether the placeholder overlay is displayed while no region is being drawn.
+        /// </summary>
+        public bool ShowPlaceholderLabel {
+            get {
+                return _showPlaceholderLabel;
+            }
+            set {
+                _showPlaceholderLabel = value;
+                _labelGlass.Visible = _showPlaceholderLabel && !_drawMouseRegions;
             }
         }
 
@@ -125,6 +156,38 @@ namespace OnTopReplica {
         public bool ReportThumbnailClicks {
             get;
             set;
+        }
+
+        /// <summary>
+        /// Gets or sets whether the panel should receive mouse clicks without forwarding them.
+        /// </summary>
+        public bool ReceiveMouseClicks {
+            get;
+            set;
+        }
+
+        /// <summary>
+        /// Gets or sets whether this panel renders a window-provided bitmap instead of its DWM thumbnail.
+        /// The DWM thumbnail stays registered for source geometry and as a capture failure fallback.
+        /// </summary>
+        public bool UseBitmapCapture {
+            get {
+                return _useBitmapCapture;
+            }
+            set {
+                if (_useBitmapCapture == value)
+                    return;
+
+                _useBitmapCapture = value;
+
+                if (_useBitmapCapture)
+                    StartBitmapCapture();
+                else
+                    StopBitmapCapture();
+
+                UpdateThubmnail();
+                Invalidate();
+            }
         }
 
         /// <summary>
@@ -190,7 +253,7 @@ namespace OnTopReplica {
             //Check whether this is a hit-test on "client" surface
             if (m.Msg == WM.NCHITTEST && m.Result.ToInt32() == HT.CLIENT) {
                 //Check whether clicks must be reported
-                if(!DrawMouseRegions && !ReportThumbnailClicks){
+                if(!DrawMouseRegions && !ReportThumbnailClicks && !ReceiveMouseClicks){
                     m.Result = new IntPtr(HT.TRANSPARENT);
                 }
             }
@@ -224,9 +287,13 @@ namespace OnTopReplica {
 
             //Register new thumbnail, update regioning directly and refresh thumbnail
             _thumbnail = DwmManager.Register(owner, handle.Handle);
+            _dwmThumbnailVisible = true;
             _currentRegion = region;
             _regionEnabled = (region != null);
             UpdateThubmnail();
+
+            _bitmapCaptureWindow = handle.Handle;
+            StartBitmapCapture();
         }
 
         /// <summary>
@@ -235,11 +302,15 @@ namespace OnTopReplica {
         public void UnsetThumbnail() {
             Log.Write("Unsetting thumbnail");
 
+            StopBitmapCapture();
+            _bitmapCaptureWindow = IntPtr.Zero;
+
             if (_thumbnail != null && !_thumbnail.IsInvalid) {
                 _thumbnail.Close();
             }
 
             _thumbnail = null;
+            _dwmThumbnailVisible = true;
             _labelGlass.Visible = true;
         }
 
@@ -273,7 +344,11 @@ namespace OnTopReplica {
                     var target = new Rectangle(_padWidth, _padHeight, _thumbnailSize.Width, _thumbnailSize.Height);
                     Rectangle source = (_regionEnabled) ? _currentRegion.ComputeRegionRectangle(_thumbnail.GetSourceSize()) : new Rectangle(Point.Empty, _thumbnail.GetSourceSize());
 
-                    _thumbnail.Update(target, source, ThumbnailOpacity, true, true);
+                    bool showDwmThumbnail = !_useBitmapCapture || !HasDrawableBitmapCaptureFrame();
+                    if (showDwmThumbnail || showDwmThumbnail != _dwmThumbnailVisible) {
+                        _thumbnail.Update(target, source, ThumbnailOpacity, showDwmThumbnail, true);
+                        _dwmThumbnailVisible = showDwmThumbnail;
+                    }
                 }
                 catch {
                     //Any error updating the thumbnail forces to unset (handle may not be valid anymore)
@@ -282,6 +357,105 @@ namespace OnTopReplica {
                 }
             }
         }
+
+        private void StartBitmapCapture() {
+            if (!_useBitmapCapture || _bitmapCaptureWindow == IntPtr.Zero)
+                return;
+
+            if (WindowManagerMethods.IsIconic(_bitmapCaptureWindow)) {
+                _initialCaptureRequiresReminimize = true;
+                WindowManagerMethods.ShowWindow(_bitmapCaptureWindow, WindowManagerMethods.ShowWindowCommand.ShowNoActivate);
+                _bitmapCaptureTimer.Start();
+                return;
+            }
+
+            CaptureBitmapFrame();
+            _bitmapCaptureTimer.Start();
+        }
+
+        private void StopBitmapCapture() {
+            _bitmapCaptureTimer.Stop();
+            _hasBitmapCaptureFrame = false;
+            _initialCaptureRequiresReminimize = false;
+
+            if (_bitmapCaptureFrame != null) {
+                _bitmapCaptureFrame.Dispose();
+                _bitmapCaptureFrame = null;
+            }
+        }
+
+        private void BitmapCaptureTimer_Tick(object sender, EventArgs e) {
+            CaptureBitmapFrame();
+        }
+
+        private void CaptureBitmapFrame() {
+            if (!_useBitmapCapture || _bitmapCaptureWindow == IntPtr.Zero)
+                return;
+
+            if (WindowManagerMethods.IsIconic(_bitmapCaptureWindow)) {
+                return;
+            }
+
+            NRectangle clientRect;
+            if (!WindowMethods.GetClientRect(_bitmapCaptureWindow, out clientRect) || clientRect.Width < 1 || clientRect.Height < 1) {
+                RestoreDwmThumbnail();
+                return;
+            }
+
+            Bitmap frame = new Bitmap(clientRect.Width, clientRect.Height);
+            bool captured = false;
+
+            using (Graphics graphics = Graphics.FromImage(frame)) {
+                IntPtr deviceContext = graphics.GetHdc();
+                try {
+                    captured = PrintWindow(_bitmapCaptureWindow, deviceContext, PW_CLIENTONLY | PW_RENDERFULLCONTENT);
+                }
+                finally {
+                    graphics.ReleaseHdc(deviceContext);
+                }
+            }
+
+            if (_initialCaptureRequiresReminimize) {
+                _initialCaptureRequiresReminimize = false;
+                WindowManagerMethods.ShowWindow(_bitmapCaptureWindow, WindowManagerMethods.ShowWindowCommand.ShowMinNoActive);
+            }
+
+            if (!captured) {
+                frame.Dispose();
+                return;
+            }
+
+            bool becameAvailable = !_hasBitmapCaptureFrame;
+            Bitmap previous = _bitmapCaptureFrame;
+            _bitmapCaptureFrame = frame;
+            _hasBitmapCaptureFrame = true;
+
+            if (previous != null)
+                previous.Dispose();
+
+            if (becameAvailable || _dwmThumbnailVisible)
+                UpdateThubmnail();
+
+            Invalidate();
+        }
+
+        private void RestoreDwmThumbnail() {
+            if (!_hasBitmapCaptureFrame)
+                return;
+
+            _hasBitmapCaptureFrame = false;
+
+            if (_bitmapCaptureFrame != null) {
+                _bitmapCaptureFrame.Dispose();
+                _bitmapCaptureFrame = null;
+            }
+
+            UpdateThubmnail();
+            Invalidate();
+        }
+
+        [DllImport("user32.dll", SetLastError = true)]
+        private static extern bool PrintWindow(IntPtr hwnd, IntPtr hdcBlt, uint flags);
 
         #endregion
 
@@ -409,6 +583,8 @@ namespace OnTopReplica {
         readonly static Pen RedPen = new Pen(Color.FromArgb(255, Color.Red), 1.5f); //TODO: check width
 
         protected override void OnPaint(PaintEventArgs e) {
+            DrawBitmapCapture(e.Graphics);
+
             if (_drawingRegion) {
                 //Is currently drawing, show rectangle
                 int left = Math.Min(_regionStartPoint.X, _regionLastPoint.X);
@@ -427,6 +603,48 @@ namespace OnTopReplica {
             base.OnPaint(e);
         }
 
+        private void DrawBitmapCapture(Graphics graphics) {
+            if (_thumbnailSize.Width < 1 || _thumbnailSize.Height < 1)
+                return;
+
+            Rectangle bitmapSource;
+            if (!TryGetBitmapCaptureSource(out bitmapSource))
+                return;
+
+            Rectangle target = new Rectangle(_padWidth, _padHeight, _thumbnailSize.Width, _thumbnailSize.Height);
+            graphics.DrawImage(_bitmapCaptureFrame, target, bitmapSource.X, bitmapSource.Y, bitmapSource.Width, bitmapSource.Height, GraphicsUnit.Pixel);
+        }
+
+        private bool HasDrawableBitmapCaptureFrame() {
+            Rectangle bitmapSource;
+            return TryGetBitmapCaptureSource(out bitmapSource);
+        }
+
+        private bool TryGetBitmapCaptureSource(out Rectangle bitmapSource) {
+            bitmapSource = Rectangle.Empty;
+
+            if (!_useBitmapCapture || !_hasBitmapCaptureFrame || _bitmapCaptureFrame == null)
+                return false;
+
+            Size sourceSize = ThumbnailOriginalSize;
+            if (sourceSize.Width < 1 || sourceSize.Height < 1)
+                return false;
+
+            Rectangle source = (_regionEnabled)
+                ? _currentRegion.ComputeRegionRectangle(sourceSize)
+                : new Rectangle(Point.Empty, sourceSize);
+
+            bitmapSource = new Rectangle(
+                source.X * _bitmapCaptureFrame.Width / sourceSize.Width,
+                source.Y * _bitmapCaptureFrame.Height / sourceSize.Height,
+                Math.Max(1, source.Width * _bitmapCaptureFrame.Width / sourceSize.Width),
+                Math.Max(1, source.Height * _bitmapCaptureFrame.Height / sourceSize.Height)
+            );
+            bitmapSource.Intersect(new Rectangle(Point.Empty, _bitmapCaptureFrame.Size));
+
+            return bitmapSource.Width > 0 && bitmapSource.Height > 0;
+        }
+
         #endregion
 
         #region Thumbnail clone click
@@ -438,7 +656,7 @@ namespace OnTopReplica {
                 return;
 
             //Raise clicking event to allow click forwarding
-            if (ReportThumbnailClicks) {
+            if (ReportThumbnailClicks && e.Button != MouseButtons.Right) {
                 OnCloneClick(ClientToThumbnail(e.Location), e.Button, false);
             }
         }
@@ -491,6 +709,15 @@ namespace OnTopReplica {
                 (int)((proportionalPosition.X * source.Width) + offset.X),
                 (int)((proportionalPosition.Y * source.Height) + offset.Y)
             );
+        }
+
+        protected override void Dispose(bool disposing) {
+            if (disposing) {
+                StopBitmapCapture();
+                _bitmapCaptureTimer.Dispose();
+            }
+
+            base.Dispose(disposing);
         }
 
     }

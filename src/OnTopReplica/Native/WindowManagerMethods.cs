@@ -31,6 +31,20 @@ namespace OnTopReplica.Native {
         public static extern bool IsWindowVisible(IntPtr hWnd);
 
         [DllImport("user32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        public static extern bool IsIconic(IntPtr hWnd);
+
+        public enum ShowWindowCommand {
+            ShowNoActivate = 4,
+            ShowMinNoActive = 7,
+            Restore = 9
+        }
+
+        [DllImport("user32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        public static extern bool ShowWindow(IntPtr hWnd, ShowWindowCommand command);
+
+        [DllImport("user32.dll")]
         public static extern IntPtr GetDesktopWindow();
 
         [DllImport("user32.dll")]

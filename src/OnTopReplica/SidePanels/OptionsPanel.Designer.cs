@@ -25,13 +25,13 @@
         private void InitializeComponent() {
             this.btnClose = new System.Windows.Forms.Button();
             this.panelMain = new System.Windows.Forms.Panel();
-            this.groupHotkeys = new System.Windows.Forms.GroupBox();
+            this.groupHotkeys = new EveGroupBox();
             this.label1 = new System.Windows.Forms.Label();
             this.lblHotKeyShowHide = new System.Windows.Forms.Label();
             this.txtHotKeyShowHide = new OnTopReplica.HotKeyTextBox();
             this.lblHotKeyClone = new System.Windows.Forms.Label();
             this.txtHotKeyClone = new OnTopReplica.HotKeyTextBox();
-            this.groupLanguage = new System.Windows.Forms.GroupBox();
+            this.groupLanguage = new EveGroupBox();
             this.comboLanguage = new OnTopReplica.ImageComboBox();
             this.lblLanguage = new System.Windows.Forms.Label();
             this.panelMain.SuspendLayout();
@@ -189,10 +189,10 @@
 
         private System.Windows.Forms.Button btnClose;
         private System.Windows.Forms.Panel panelMain;
-        private System.Windows.Forms.GroupBox groupLanguage;
+        private EveGroupBox groupLanguage;
         private System.Windows.Forms.Label lblLanguage;
         private ImageComboBox comboLanguage;
-        private System.Windows.Forms.GroupBox groupHotkeys;
+        private EveGroupBox groupHotkeys;
         private HotKeyTextBox txtHotKeyClone;
         private System.Windows.Forms.Label lblHotKeyShowHide;
         private HotKeyTextBox txtHotKeyShowHide;

@@ -102,6 +102,7 @@
             this.textRegionName.Visible = false;
             this.textRegionName.ConfirmInput += new System.EventHandler(this.Save_confirm);
             this.textRegionName.AbortInput += new System.EventHandler(this.Save_lost);
+            this.textRegionName.TextChanged += new System.EventHandler(this.RegionNameTextChanged);
             // 
             // numH
             // 
