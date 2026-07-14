@@ -6,7 +6,9 @@
 - 分支：`recall-v3.5.1`
 - 阶段性主提交：`996b787e0ec1522e8c7bad9d34a95f8780516485`（`Implement recall v3.5.1 monitor workflow`）
 - 软件对外名称：`OnTopReplica`
-- 当前收尾：补入 G 阶段小修复、README 发布说明、便携压缩包和 GitHub 发布准备。
+- 当前收尾：已补入 G 阶段小修复、README 发布说明、便携压缩包，并完成 GitHub 发布。
+
+GitHub 发布页：[recall-v3.5.1](https://github.com/shawdon2024-coder/OnTopReplica/releases/tag/recall-v3.5.1)。发布标签指向已验证的 `f8c9b9d65efe17d7a1540241bc829b1dc5a1a0aa`。
 
 ## 本次收尾纳入的回修
 
@@ -46,7 +48,7 @@ git diff --check
 - 只发布 `OnTopReplica-recall-v3.5.1-portable.zip` 便携压缩包，不构建或上传 `.vdproj` 安装器。
 - 压缩包包含 Release 输出的 EXE、配置文件、依赖 DLL、许可证/鸣谢和语言资源；排除 PDB、XML 文档、源码、`obj/bin` 中无关产物和安装器项目。
 - 建议新 tag（标签）：`recall-v3.5.1`；发布前必须确认标签未存在。
-- 当前 `origin` 是 `https://github.com/LorenzCK/OnTopReplica.git`（官方上游）。在用户明确确认目标仓库及写权限前，不能 push（推送）或创建 GitHub Release（发行版）。
+- 当前 `origin` 仍是 `https://github.com/LorenzCK/OnTopReplica.git`（官方上游）；另设 `publish` 远端指向用户 Fork（派生仓库）`https://github.com/shawdon2024-coder/OnTopReplica.git`。已推送分支和同名标签，并在该 Fork 创建正式 GitHub Release（发行版）。
 
 ## 遗留风险
 

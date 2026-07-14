@@ -48,9 +48,16 @@ tar.exe -a -c -f 'G:\Codex\OnTopReplica_recall-release\OnTopReplica-recall-v3.5.
 
 便携包位置：`G:\Codex\OnTopReplica_recall-release\OnTopReplica-recall-v3.5.1-portable.zip`。
 
+## GitHub 发布结果
+
+- 发布仓库：`shawdon2024-coder/OnTopReplica`；官方 `origin` 保持不变，使用新增 `publish` 远端发布。
+- 分支和标签：`recall-v3.5.1` 已推送；标签指向 `f8c9b9d65efe17d7a1540241bc829b1dc5a1a0aa`。
+- 发布页：[recall-v3.5.1](https://github.com/shawdon2024-coder/OnTopReplica/releases/tag/recall-v3.5.1)。
+- 上传资产：`OnTopReplica-recall-v3.5.1-portable.zip`，494,317 字节；GitHub 返回状态为 `uploaded`，SHA-256 为 `AC8564460A53B5F7FB748A4E0FB45A3C027730BA865A794A2A92F40916D03E91`。
+
 ## 发布范围和风险
 
 - 只上传 `OnTopReplica-recall-v3.5.1-portable.zip`，不制作或上传 EXE 安装器。
 - 便携包会排除 `.pdb`、`.xml`、源码、安装器和中间产物，并保留 `OnTopReplica.exe`、`.config`、`WindowsFormsAero.dll` 与语言资源。
-- `origin` 指向官方上游 `LorenzCK/OnTopReplica`。当前无法从本机身份信息确认具有写权限；在用户确认目标仓库或 fork（派生仓库）前，不得推送、打标签或创建 Release。
+- 不向官方上游 `origin` 推送；后续发布继续使用用户 Fork 的 `publish` 远端。
 - GUI 自动化尚未覆盖全部视觉与多屏场景，仍建议人工复测。

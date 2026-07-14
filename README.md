@@ -25,6 +25,8 @@ OnTopReplica 可将任意 Windows 窗口或其中一个区域实时复制为始�
 
 请保留 `OnTopReplica.exe.config`、`WindowsFormsAero.dll` 和语言子目录，它们属于运行所需文件。无需管理员权限安装。
 
+已发布版本：[recall-v3.5.1 GitHub Release](https://github.com/shawdon2024-coder/OnTopReplica/releases/tag/recall-v3.5.1)。
+
 ## 运行要求
 
 - Windows Vista 或更高版本。
