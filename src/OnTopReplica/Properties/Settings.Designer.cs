@@ -164,6 +164,30 @@ namespace OnTopReplica.Properties {
                 this["RestoreLastPosition"] = value;
             }
         }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("0, 0")]
+        public global::System.Drawing.Point MainControlPanelLocation {
+            get {
+                return ((global::System.Drawing.Point)(this["MainControlPanelLocation"]));
+            }
+            set {
+                this["MainControlPanelLocation"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool HasMainControlPanelLocation {
+            get {
+                return ((bool)(this["HasMainControlPanelLocation"]));
+            }
+            set {
+                this["HasMainControlPanelLocation"] = value;
+            }
+        }
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]

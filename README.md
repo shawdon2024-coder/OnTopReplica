@@ -1,49 +1,50 @@
 # OnTopReplica
 
-**A real-time always-on-top “replica” of a window of your choice, for Windows Vista, 7, 8, or 10.**
+`recall-v3.5.1` 是基于 OnTopReplica v3.5.1 的功能增强分支。软件对外名称仍为 **OnTopReplica**。
 
-This simple utility application shows a blank always-on-top window by default.
-Users can pick any other window of the system to have an always up-to-date clone of the original window shown always-on-top.
-Very useful for monitoring background processes, wrangling with complex multi-window games or tools, watching Youtube videos while working, and so on.
+OnTopReplica 可将任意 Windows 窗口或其中一个区域实时复制为始终置顶的监视窗口，适合监看游戏、工具或后台程序。
 
-**📢 Features:**
+## recall-v3.5.1 的改动
 
-* Clone any of your windows and keep it *always-on-top* while working with other windows,
-* Select a subregion of the cloned window, which:
-  * Can be stored for future use,
-  * Can use *relative* coordinates from the target window’s borders.
-* *Auto-resizing* (fit the original window, half, quarter and fullscreen mode),
-* Position lock on any corner of your screen,
-* Adjustable opacity,
-* “*Click forwarding*”, allows to interact with the cloned window,
-* “*Click-through*”, makes the replica ignore any mouse interaction (turns **OnTopReplica** into an overlay if set together with partial opacity),
-* “*Group switch*”-mode automatically switches through a group of windows while you use them,
-* Non-invasive installation doesn’t require administrator elevation.
+- 单实例启动：再次启动时会请求已有主窗口显示，不会重复创建程序实例。
+- 托盘与主控面板：关闭主控面板会隐藏到通知区域；托盘菜单提供显示界面和退出；主控面板可新增监视窗口、打开设置或查看关于信息。
+- 多监视窗口：每个监视窗口均为独立 `MonitorForm`（监视窗口窗体），可分别选择目标、拖动、缩放和保存布局。
+- 监视窗口布局：可保存和应用窗口的位置、尺寸、屏幕、标题及位置锁定状态；退出时会保存最近的监视窗口和主控面板位置。
+- 菜单与区域：新增独立目标选择菜单；区域选择后会正确显示画面，不再被占位层遮挡。
+- 兼容性回修：修复分组切换重复新建窗口、目标销毁后状态残留、启动参数作用对象错误、最小化目标的画面获取，以及自定义标题栏下缩略图坐标偏移等问题。
+- EVE 风格界面：主控面板、监视窗口、设置/关于界面和相关菜单采用深色 EVE 风格；监视窗口默认不显示 Windows 原生边缘。
+- 本地化：补充主控面板、监视窗口标题与提示文本的中英文、简体中文、繁体中文资源；默认语言跟随 Windows 显示语言。
 
-## Requirements
+## 免安装使用
 
-* Microsoft Windows Vista or greater (the application makes use of native DWM Thumbnails to create replicas),
-* Microsoft .NET Framework 4.0/4.5.
-* Desktop Composition (a.k.a. Windows *Aero*) enabled.
+本分支提供 **portable zip（便携压缩包）**，不提供 EXE 安装程序。
 
-## Installation
+1. 下载 `OnTopReplica-recall-v3.5.1-portable.zip`。
+2. 完整解压到任意普通文件夹。
+3. 直接运行 `OnTopReplica.exe`。
 
-Get the [latest version](/releases/) from the releases section.
+请保留 `OnTopReplica.exe.config`、`WindowsFormsAero.dll` 和语言子目录，它们属于运行所需文件。无需管理员权限安装。
 
-## Contributions
+## 运行要求
 
-…are very welcome. Fork away! 🍽️
+- Windows Vista 或更高版本。
+- Microsoft .NET Framework 4.0/4.5。
+- 已启用桌面组合（Aero）；程序依赖 Windows DWM 缩略图能力。
 
-Submitting [issues](https://github.com/LorenzCK/OnTopReplica/issues) and other feedback are also appreciated.
+## 开发与验证
 
-### Roadmap
+项目是 .NET Framework WinForms（Windows 窗体）项目。Release（发布）构建命令：
 
-1. Update to the newest [WindowsFormsAero](https://github.com/LorenzCK/WindowsFormsAero) version.
-1. Migrate to .NET 4.7.
-1. *High DPI* support!
-1. “Stored scenarios” that, just like stored regions, automatically clone a window (based on title or window class criteria), select a region, and set other options. Ideally to be used as task bar shortlinks.
-1. Move to the Windows Store, via Centennial. 🤞
+```powershell
+& 'C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\MSBuild\Current\Bin\MSBuild.exe' '.\src\OnTopReplica\OnTopReplica.csproj' /t:Restore,Build /p:Configuration=Release /p:Platform='AnyCPU' /v:minimal
+```
 
-## License
+静态契约测试命令：
 
-**OnTopReplica** is licensed under the [MS-RL (Microsoft Reciprocal License)](https://github.com/LorenzCK/OnTopReplica/blob/master/LICENSE).
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\MainControlPanelContract.ps1
+```
+
+## 许可证
+
+OnTopReplica 使用 [MS-RL（Microsoft Reciprocal License）](https://github.com/LorenzCK/OnTopReplica/blob/master/LICENSE) 许可证。原始项目作者为 Lorenz Cuno Klopfenstein。

@@ -73,5 +73,17 @@ namespace OnTopReplica {
             }
         }
 
+        public virtual bool UseEveStyle {
+            get {
+                return false;
+            }
+        }
+
+        public virtual bool KeepOnTop {
+            get {
+                return true;
+            }
+        }
+
     }
 }

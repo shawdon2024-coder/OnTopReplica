@@ -346,7 +346,7 @@ namespace OnTopReplica {
 
                     bool showDwmThumbnail = !_useBitmapCapture || !HasDrawableBitmapCaptureFrame();
                     if (showDwmThumbnail || showDwmThumbnail != _dwmThumbnailVisible) {
-                        _thumbnail.Update(target, source, ThumbnailOpacity, showDwmThumbnail, true);
+                        _thumbnail.Update(GetDwmDestination(target), source, ThumbnailOpacity, showDwmThumbnail, true);
                         _dwmThumbnailVisible = showDwmThumbnail;
                     }
                 }
@@ -356,6 +356,15 @@ namespace OnTopReplica {
                     return;
                 }
             }
+        }
+
+        private Rectangle GetDwmDestination(Rectangle localTarget) {
+            var owner = TopLevelControl as Form;
+            if (owner == null)
+                return localTarget;
+
+            Point ownerLocation = owner.PointToClient(PointToScreen(localTarget.Location));
+            return new Rectangle(ownerLocation, localTarget.Size);
         }
 
         private void StartBitmapCapture() {

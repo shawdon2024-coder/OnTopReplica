@@ -46,9 +46,9 @@
             this.labelTranslators.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.labelTranslators.AutoEllipsis = true;
-            this.labelTranslators.Location = new System.Drawing.Point(0, 289);
+            this.labelTranslators.Location = new System.Drawing.Point(0, 276);
             this.labelTranslators.Name = "labelTranslators";
-            this.labelTranslators.Size = new System.Drawing.Size(302, 101);
+            this.labelTranslators.Size = new System.Drawing.Size(493, 28);
             this.labelTranslators.TabIndex = 31;
             this.labelTranslators.Text = "Translators:";
             // 
@@ -58,9 +58,9 @@
             | System.Windows.Forms.AnchorStyles.Right)));
             this.linkCredits.AutoEllipsis = true;
             this.linkCredits.LinkBehavior = System.Windows.Forms.LinkBehavior.HoverUnderline;
-            this.linkCredits.Location = new System.Drawing.Point(0, 223);
+            this.linkCredits.Location = new System.Drawing.Point(0, 204);
             this.linkCredits.Name = "linkCredits";
-            this.linkCredits.Size = new System.Drawing.Size(302, 57);
+            this.linkCredits.Size = new System.Drawing.Size(493, 65);
             this.linkCredits.TabIndex = 30;
             this.linkCredits.TabStop = true;
             this.linkCredits.Text = "%CREDITS%";
@@ -94,9 +94,9 @@
             this.lblUpdateDisclaimer.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.lblUpdateDisclaimer.AutoEllipsis = true;
-            this.lblUpdateDisclaimer.Location = new System.Drawing.Point(0, 108);
+            this.lblUpdateDisclaimer.Location = new System.Drawing.Point(0, 104);
             this.lblUpdateDisclaimer.Name = "lblUpdateDisclaimer";
-            this.lblUpdateDisclaimer.Size = new System.Drawing.Size(302, 44);
+            this.lblUpdateDisclaimer.Size = new System.Drawing.Size(493, 60);
             this.lblUpdateDisclaimer.TabIndex = 27;
             this.lblUpdateDisclaimer.Text = "OnTopReplica automatically checks for updates at every start up.";
             // 
@@ -107,9 +107,9 @@
             this.labeledDivider2.DividerColor = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(191)))), ((int)(((byte)(222)))));
             this.labeledDivider2.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F);
             this.labeledDivider2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(51)))), ((int)(((byte)(170)))));
-            this.labeledDivider2.Location = new System.Drawing.Point(0, 197);
+            this.labeledDivider2.Location = new System.Drawing.Point(0, 176);
             this.labeledDivider2.Name = "labeledDivider2";
-            this.labeledDivider2.Size = new System.Drawing.Size(302, 23);
+            this.labeledDivider2.Size = new System.Drawing.Size(493, 23);
             this.labeledDivider2.TabIndex = 26;
             this.labeledDivider2.Text = global::OnTopReplica.Strings.AboutDividerCredits;
             // 
@@ -120,9 +120,9 @@
             this.labeledDivider1.DividerColor = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(191)))), ((int)(((byte)(222)))));
             this.labeledDivider1.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F);
             this.labeledDivider1.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(51)))), ((int)(((byte)(170)))));
-            this.labeledDivider1.Location = new System.Drawing.Point(0, 82);
+            this.labeledDivider1.Location = new System.Drawing.Point(0, 76);
             this.labeledDivider1.Name = "labeledDivider1";
-            this.labeledDivider1.Size = new System.Drawing.Size(302, 23);
+            this.labeledDivider1.Size = new System.Drawing.Size(493, 23);
             this.labeledDivider1.TabIndex = 25;
             this.labeledDivider1.Text = global::OnTopReplica.Strings.AboutDividerUpdates;
             // 
@@ -165,7 +165,7 @@
             this.lblSlogan.BackColor = System.Drawing.Color.Transparent;
             this.lblSlogan.Location = new System.Drawing.Point(67, 0);
             this.lblSlogan.Name = "lblSlogan";
-            this.lblSlogan.Size = new System.Drawing.Size(235, 33);
+            this.lblSlogan.Size = new System.Drawing.Size(426, 33);
             this.lblSlogan.TabIndex = 24;
             this.lblSlogan.Text = "A lightweight, real-time, always on top thumbnail of a window of your choice.";
             // 
@@ -175,9 +175,9 @@
             | System.Windows.Forms.AnchorStyles.Right)));
             this.labeledDivider3.DividerColor = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(191)))), ((int)(((byte)(222)))));
             this.labeledDivider3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(51)))), ((int)(((byte)(170)))));
-            this.labeledDivider3.Location = new System.Drawing.Point(0, 393);
+            this.labeledDivider3.Location = new System.Drawing.Point(0, 316);
             this.labeledDivider3.Name = "labeledDivider3";
-            this.labeledDivider3.Size = new System.Drawing.Size(302, 23);
+            this.labeledDivider3.Size = new System.Drawing.Size(493, 23);
             this.labeledDivider3.TabIndex = 32;
             this.labeledDivider3.Text = "License";
             // 
@@ -187,9 +187,9 @@
             | System.Windows.Forms.AnchorStyles.Right)));
             this.linkLicense.AutoEllipsis = true;
             this.linkLicense.LinkBehavior = System.Windows.Forms.LinkBehavior.HoverUnderline;
-            this.linkLicense.Location = new System.Drawing.Point(0, 419);
+            this.linkLicense.Location = new System.Drawing.Point(0, 344);
             this.linkLicense.Name = "linkLicense";
-            this.linkLicense.Size = new System.Drawing.Size(302, 81);
+            this.linkLicense.Size = new System.Drawing.Size(493, 60);
             this.linkLicense.TabIndex = 33;
             this.linkLicense.TabStop = true;
             this.linkLicense.Text = "%LICENSE%";
@@ -254,7 +254,7 @@
             this.Controls.Add(this.lblSlogan);
             this.Margin = new System.Windows.Forms.Padding(0);
             this.Name = "AboutPanelContents";
-            this.Size = new System.Drawing.Size(305, 613);
+            this.Size = new System.Drawing.Size(496, 433);
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();

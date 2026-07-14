@@ -6,6 +6,7 @@ $program = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\Program.cs')
 $options = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\StartupOptions\Options.cs')
 $windowKeeper = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\MessagePumpProcessors\WindowKeeper.cs')
 $groupSwitchManager = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\MessagePumpProcessors\GroupSwitchManager.cs')
+$mainChildForms = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\MainForm_ChildForms.cs')
 $designer = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\MainForm.Designer.cs')
 $controlsPath = Join-Path $repoRoot 'src\OnTopReplica\EveControlPanelControls.cs'
 $hitTest = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\Native\HT.cs')
@@ -14,9 +15,24 @@ $windowsSeven = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\Platform
 $fullscreenManager = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\FullscreenFormManager.cs')
 $monitorForm = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\MonitorForm.cs')
 $thumbnailPanel = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\ThumbnailPanel.cs')
+$windowListMenuManager = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\WindowListMenuManager.cs')
 $windowManagerMethods = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\Native\WindowManagerMethods.cs')
 $storedMonitorLayout = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\StoredMonitorLayout.cs')
 $storedMonitorLayoutArray = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\StoredMonitorLayoutArray.cs')
+$settings = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\Properties\Settings.settings')
+$settingsDesigner = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\Properties\Settings.Designer.cs')
+$assemblyInfo = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\Properties\AssemblyInfo.cs')
+$aboutPanel = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\SidePanels\AboutPanel.cs')
+$aboutPanelDesigner = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\SidePanels\AboutPanel.Designer.cs')
+$aboutContents = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\SidePanels\AboutPanelContents.cs')
+$aboutContentsDesigner = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\SidePanels\AboutPanelContents.Designer.cs')
+$sidePanel = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\SidePanel.cs')
+$sidePanelContainer = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\SidePanelContainer.cs')
+$sidePanelContainerDesigner = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\SidePanelContainer.Designer.cs')
+$strings = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\Strings.resx')
+$stringsZh = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\Strings.zh.resx')
+$stringsZhTw = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\Strings.zh-TW.resx')
+$stringsDesigner = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\Strings.Designer.cs')
 $regionPanel = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\SidePanels\RegionPanel.cs')
 $regionPanelDesigner = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\SidePanels\RegionPanel.Designer.cs')
 $monitorRegionForm = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\MonitorRegionForm.cs')
@@ -79,19 +95,42 @@ Assert-SourceMatch $mainForm '_exitButton\.GlyphSize\s*=\s*22' 'The exit glyph m
 Assert-SourceMatch $mainForm 'WindowState\s*=\s*FormWindowState\.Minimized' 'MainForm must minimize to the taskbar.'
 Assert-SourceMatch $mainForm 'monitorForm\.Show\(\);' 'Monitor windows must be independent from the main-form lifecycle.'
 Assert-SourceDoesNotMatch $mainForm 'monitorForm\.Show\(this\);' 'Monitor windows must not be owned by the main form.'
-Assert-SourceMatch $mainForm '_primaryMonitorCommand' 'MainForm must retain the primary command as the window-menu anchor.'
+Assert-SourceMatch $mainForm '_primaryMonitorCommand' 'MainForm must retain the primary command used to open the window menu.'
 Assert-SourceMatch $mainForm '_primaryMonitorCommand\.MouseClick \+= AddMonitorButton_MouseClick' 'The primary monitor command must capture its click position before the dashboard changes.'
-Assert-SourceMatch $mainForm 'menuWindows\.Show\(_primaryMonitorCommand, new Point\(_primaryMonitorCommand\.ClientSize\.Width, 0\)\)' 'Window selection must use the clicked command as its WinForms anchor.'
-Assert-SourceDoesNotMatch $mainForm 'BeginInvoke\(new MethodInvoker\(ShowMonitorSelectionMenu\)\)' 'Window selection must not defer its anchor to a later layout cycle.'
-Assert-SourceDoesNotMatch $mainForm '_monitorSelectionMenuPosition' 'Window selection must not retain a manual screen coordinate.'
-Assert-SourceDoesNotMatch $mainForm 'menuWindows\.Show\(_primaryMonitorCommand, new Point\(_primaryMonitorCommand\.Width, 0\)\)' 'Window selection must not use an unlaid-out control coordinate.'
-Assert-SourceDoesNotMatch $mainForm 'RectangleToScreen\(_primaryMonitorCommand\.ClientRectangle\)' 'Window selection must not depend on the dashboard layout coordinate chain.'
+Assert-SourceMatch $mainForm '_monitorSelectionMenu\s*=\s*new ContextMenuStrip\(components\);' 'The primary monitor command must use a dedicated standalone menu.'
+Assert-SourceMatch $mainForm 'new WindowListMenuManager\(this, _monitorSelectionMenu, \(\) => null\)' 'The dedicated monitor menu must use its own window-list manager.'
+Assert-SourceMatch $mainForm '_monitorSelectionWindowListManager\.WindowSelected \+= WindowListManager_WindowSelected' 'The dedicated monitor menu must create monitor windows through the existing selection callback.'
+Assert-SourceMatch $mainForm '_monitorSelectionWindowListManager\.PrepareMenu\(\);\s*Point menuLocation = _primaryMonitorCommand\.PointToScreen' 'Window selection must populate the dedicated menu before calculating the button-right screen position.'
+Assert-SourceMatch $mainForm 'Size menuSize = _monitorSelectionMenu\.GetPreferredSize\(Size\.Empty\);' 'Window selection must calculate the final dedicated-menu size before positioning.'
+Assert-SourceMatch $mainForm 'if \(menuLocation\.Y \+ menuSize\.Height > workingArea\.Bottom\)\s*menuLocation\.Y = Math\.Max\(workingArea\.Top, workingArea\.Bottom - menuSize\.Height\);' 'Window selection must move upward only when its bottom would cross the taskbar working area.'
+Assert-SourceMatch $mainForm '_monitorSelectionMenu\.Show\(menuLocation\);' 'Window selection must show the dedicated standalone menu at the calculated screen position.'
+Assert-SourceDoesNotMatch $mainForm 'menuWindows\.Show\(menuLocation\)' 'The primary monitor command must not directly show the shared submenu.'
+Assert-SourceDoesNotMatch $mainForm '_monitorSelectionMenu\.OwnerItem' 'The dedicated monitor menu must not be attached to a parent menu item.'
+Assert-SourceDoesNotMatch $mainForm 'menuWindows\.Show\(MousePosition\)' 'Window selection must not follow the cursor.'
+Assert-SourceDoesNotMatch $mainForm '_monitorSelectionMenu\.MaximumSize' 'Window selection must not limit the dedicated menu height.'
+Assert-SourceMatch $windowListMenuManager 'public void PrepareMenu\(\)\s*\{\s*RefreshMenu\(\);\s*_menuPrepared = true;\s*\}' 'WindowListMenuManager must expose a pre-show refresh operation.'
+Assert-SourceMatch $windowListMenuManager 'if \(_menuPrepared\)\s*\{\s*_menuPrepared = false;\s*return;\s*\}' 'WindowListMenuManager must not rebuild the prepared menu during its opening event.'
+Assert-SourceMatch $thumbnailPanel 'GetDwmDestination\(target\)' 'DWM thumbnails must translate their child-panel destination into top-level form coordinates.'
+Assert-SourceMatch $thumbnailPanel 'owner\.PointToClient\(PointToScreen\(localTarget\.Location\)\)' 'DWM destination translation must preserve the thumbnail panel offset below the custom title bar.'
 Assert-SourceMatch $mainForm 'RemoveRightClickMenuImages' 'MainForm right-click menus must remove image content.'
 Assert-SourceMatch $mainForm '_addMonitorButton\.Click \+= MonitorDashboardButton_Click' 'The left monitor icon must only switch back to the monitor dashboard.'
 Assert-SourceDoesNotMatch $mainForm '_primaryMonitorCommand\.Click \+= AddMonitorButton_Click' 'The primary command click event must not defer coordinate capture.'
 Assert-SourceMatch $mainForm 'private void AddMonitorButton_MouseClick\(object sender, MouseEventArgs e\)' 'The primary monitor command must receive its original mouse event.'
 Assert-SourceMatch $mainForm 'private void MonitorDashboardButton_Click\(object sender, EventArgs e\)\s*\{\s*ShowMonitorDashboard\(\);\s*\}' 'The left monitor icon handler must not open the window menu.'
 Assert-SourceDoesNotMatch $mainForm 'TopMost\s*=\s*true' 'MainForm must not restore an always-on-top state.'
+Assert-SourceMatch $mainForm 'Strings\.ControlPanelMinimizeTT' 'The main minimize tooltip must use localized resources.'
+Assert-SourceMatch $mainForm 'Strings\.ControlPanelHideToTrayTT' 'The main tray-hide tooltip must use localized resources.'
+Assert-SourceMatch $mainForm 'Strings\.ControlPanelAddMonitor' 'The add-monitor labels must use localized resources.'
+Assert-SourceMatch $mainForm 'Strings\.ControlPanelTitle' 'The main workspace title must use localized resources.'
+Assert-SourceMatch $mainForm 'Strings\.ControlPanelTargetWindow' 'The target-window detail must use localized resources.'
+Assert-SourceMatch $mainForm 'Strings\.ControlPanelMonitorCount' 'The monitor count must use a localized format.'
+Assert-SourceMatch $monitorForm 'Strings\.MonitorWindowDefaultTitle' 'Default monitor titles must use localized resources.'
+Assert-SourceMatch $monitorForm 'Strings\.MonitorWindowRenameTitle' 'Monitor title rename commands must use localized resources.'
+Assert-SourceMatch $monitorForm 'Strings\.MonitorWindowNameLabel' 'The monitor title dialog label must use localized resources.'
+Assert-SourceMatch $strings '<data name="ControlPanelAddMonitor"' 'English resources must include the localized control-panel text.'
+Assert-SourceMatch $stringsZh '<data name="ControlPanelAddMonitor"' 'Simplified Chinese resources must include the localized control-panel text.'
+Assert-SourceMatch $stringsZhTw '<data name="ControlPanelAddMonitor"' 'Traditional Chinese resources must include the localized control-panel text.'
+Assert-SourceMatch $stringsDesigner 'internal static string ControlPanelAddMonitor' 'Strongly typed resources must expose the localized control-panel text.'
 
 if (-not (Test-Path -LiteralPath $controlsPath)) {
     throw 'EveControlPanelControls.cs is missing.'
@@ -104,7 +143,10 @@ Assert-SourceMatch $controls 'class EvePrimaryCommand' 'EvePrimaryCommand must b
 Assert-SourceMatch $controls 'enum EveGlyph' 'EveGlyph must define monochrome navigation icons.'
 Assert-SourceMatch $controls 'Minimize' 'EveGlyph must include a taskbar-minimize icon.'
 Assert-SourceMatch $controls 'Close' 'EveGlyph must include a tray-hide close icon.'
+Assert-SourceMatch $controls 'About' 'EveGlyph must include an About icon.'
+Assert-SourceMatch $controls 'DrawAbout' 'The EVE glyph renderer must draw the About icon.'
 Assert-SourceMatch $controls 'class EveFramePanel' 'EveFramePanel must be implemented.'
+Assert-SourceMatch $controls 'class EveFramePanel[\s\S]*?new Rectangle\(1, 1, ClientSize\.Width - 3, ClientSize\.Height - 3\)[\s\S]*?new Pen\(EveUiPalette\.Border, 1\.0f\)' 'MainForm must use the same border line as MonitorForm.'
 Assert-SourceDoesNotMatch $controls 'BorderlessHitTest' 'EveFramePanel must not own top-level resize hit testing.'
 Assert-SourceDoesNotMatch $controls 'class EveActionButton' 'The boxed action-button skin must not remain in the Neocom controller.'
 Assert-SourceDoesNotMatch $controls 'for \(int x = 12' 'The title bar must not draw decorative cyan dash lines.'
@@ -112,9 +154,54 @@ Assert-SourceDoesNotMatch $controls 'DrawLine\(accentPen' 'The frame must not dr
 Assert-SourceDoesNotMatch $controls 'DrawLine\(accent, 0, 0' 'The title bar must not draw a cyan accent line.'
 Assert-SourceMatch $mainForm 'minimizeButton\.Width\s*=\s*48' 'The taskbar-minimize button must use the enlarged hit target.'
 Assert-SourceMatch $mainForm 'closeToTrayButton\.Width\s*=\s*48' 'The tray-hide button must use the enlarged hit target.'
+Assert-SourceMatch $mainForm 'RowCount\s*=\s*5' 'The navigation rail must reserve rows for monitor, settings, About, exit, and spacing.'
+Assert-SourceMatch $mainForm 'CreateNavigationButton\(EveGlyph\.About, Strings\.MenuAbout' 'The navigation rail must include a localized About button.'
+Assert-SourceMatch $mainForm 'aboutButton\.Click \+= Menu_About_click' 'The About navigation button must reuse the existing About action.'
+Assert-SourceMatch $mainForm 'rail\.Controls\.Add\(aboutButton, 0, 2\);\s*rail\.Controls\.Add\(_exitButton, 0, 3\);' 'The About navigation button must appear immediately above Exit.'
 
 Assert-SourceMatch $platformSupport 'virtual void OnFormShown\(MainForm form\)' 'PlatformSupport must expose a post-show lifecycle hook.'
+Assert-SourceMatch $program 'CultureInfo\.InvariantCulture\.Equals\(Settings\.Default\.Language\)\s*\? CultureInfo\.InstalledUICulture\s*:\s*Settings\.Default\.Language' 'Default language selection must follow the installed Windows UI language.'
 Assert-SourceMatch $mainForm 'Program\.Platform\.OnFormShown\(this\)' 'MainForm must initialize post-show platform behavior after it is visible.'
+Assert-SourceMatch $mainForm 'RestoreMainControlPanelLocation\(\);\s*//Apply startup options\s*_startupOptions\.Apply\(this\)' 'MainForm must restore its independent saved location before explicit startup options are applied.'
+Assert-SourceMatch $mainForm 'Screen\.FromRectangle\(new Rectangle\(savedLocation, Size\)\)\.WorkingArea' 'MainForm must clamp a saved location to an available screen working area.'
+Assert-SourceMatch $mainForm 'StartPosition\s*=\s*FormStartPosition\.Manual;\s*Location\s*=\s*new Point\(x, y\);' 'MainForm must use the validated saved location.'
+Assert-SourceMatch $program '_mainForm\.WindowState == FormWindowState\.Normal\s*\? _mainForm\.Location\s*:\s*_mainForm\.RestoreBounds\.Location' 'Program must preserve the normal main location when exiting from a minimized state.'
+Assert-SourceMatch $program 'Settings\.Default\.MainControlPanelLocation = mainControlPanelLocation;\s*Settings\.Default\.HasMainControlPanelLocation = true;' 'Program must save the main control panel location independently from monitor restore state.'
+Assert-SourceMatch $settings 'Setting Name="MainControlPanelLocation" Type="System\.Drawing\.Point" Scope="User"' 'Settings must declare the independent main control panel location.'
+Assert-SourceMatch $settings 'Setting Name="HasMainControlPanelLocation" Type="System\.Boolean" Scope="User"' 'Settings must distinguish a saved main location from the default point.'
+Assert-SourceMatch $settingsDesigner 'public global::System\.Drawing\.Point MainControlPanelLocation' 'Generated settings access must expose the main control panel location.'
+Assert-SourceMatch $settingsDesigner 'public bool HasMainControlPanelLocation' 'Generated settings access must expose whether the main location has been saved.'
+Assert-SourceMatch $aboutPanel 'Application\.ProductVersion' 'The About panel must display the actual assembly version.'
+Assert-SourceMatch $aboutPanelDesigner 'MinimumSize\s*=\s*new System\.Drawing\.Size\(520, 480\)' 'The About panel must use the enlarged readable size.'
+Assert-SourceMatch $aboutPanelDesigner 'panelContents\.Size\s*=\s*new System\.Drawing\.Size\(496, 433\)' 'The enlarged About panel must provide a wider content area.'
+Assert-SourceMatch $aboutContents 'linkAuthor\.Links\.Clear\(\)' 'The LaplaceFox maintainer name must not retain the original author hyperlink.'
+Assert-SourceMatch $aboutContents 'linkHomepage\.Visible\s*=\s*false' 'The obsolete CodePlex homepage must be hidden from About.'
+Assert-SourceMatch $aboutContents 'buttonUpdate\.Visible\s*=\s*false' 'The obsolete CodePlex update action must be hidden from About.'
+Assert-SourceMatch $aboutContents 'linkContribute\.Visible\s*=\s*false' 'The obsolete CodePlex contribution action must be hidden from About.'
+Assert-SourceMatch $aboutContentsDesigner 'labelTranslators\.Location\s*=\s*new System\.Drawing\.Point\(0, 276\)' 'The About content must use the compact current-version layout.'
+Assert-SourceMatch $sidePanel 'public virtual bool UseEveStyle' 'Side panels must be able to opt into the EVE window style.'
+Assert-SourceMatch $sidePanel 'public virtual bool KeepOnTop' 'Side panels must explicitly control their topmost behavior.'
+Assert-SourceMatch $aboutPanel 'public override bool UseEveStyle[\s\S]*?return true;' 'AboutPanel must opt into the EVE window style.'
+Assert-SourceMatch $aboutPanel 'public override bool KeepOnTop[\s\S]*?return false;' 'AboutPanel must not be always on top.'
+Assert-SourceMatch $sidePanelContainer 'TopMost\s*=\s*panel\.KeepOnTop' 'SidePanelContainer must apply each panel topmost preference.'
+Assert-SourceMatch $sidePanelContainer 'if \(panel\.UseEveStyle\)[\s\S]*?ConfigureEveStyle' 'SidePanelContainer must configure the EVE window only for opted-in panels.'
+Assert-SourceMatch $sidePanelContainer 'FormBorderStyle\s*=\s*FormBorderStyle\.None' 'The EVE side-panel window must remove the native frame.'
+Assert-SourceMatch $sidePanelContainer 'new EveTitleBar' 'The EVE side-panel window must reuse the main title bar.'
+Assert-SourceMatch $sidePanelContainer 'CreateEveCloseButton' 'The EVE side-panel window must provide a matching close button.'
+Assert-SourceMatch $sidePanelContainer 'GlassMargins\s*=\s*Padding\.Empty' 'The EVE side-panel window must use an opaque client surface.'
+Assert-SourceMatch $sidePanelContainer 'ReleaseCapture\(\)[\s\S]*?WM\.NCLBUTTONDOWN' 'The EVE About title bar must support window dragging.'
+Assert-SourceDoesNotMatch $sidePanelContainerDesigner 'TopMost\s*=\s*true' 'SidePanelContainer must not default every panel to always on top.'
+Assert-SourceMatch $aboutPanel 'ApplyEveStyle' 'AboutPanel must apply EVE colors to its version area.'
+Assert-SourceMatch $aboutContents 'ApplyEveStyle' 'AboutPanelContents must apply EVE colors to visible content.'
+Assert-SourceMatch $aboutPanelDesigner 'labelVersion\s*=\s*new System\.Windows\.Forms\.Label\(\)' 'The About version label must use a dark-style-compatible control.'
+Assert-SourceMatch $strings '<data name="AboutAuthorContent"[\s\S]*?<value>LaplaceFox</value>' 'English About resources must name LaplaceFox as the current maintainer.'
+Assert-SourceMatch $stringsZh '<data name="AboutAuthorContent"[\s\S]*?<value>LaplaceFox</value>' 'Simplified Chinese About resources must name LaplaceFox as the current maintainer.'
+Assert-SourceMatch $stringsZhTw '<data name="AboutAuthorContent"[\s\S]*?<value>LaplaceFox</value>' 'Traditional Chinese About resources must name LaplaceFox as the current maintainer.'
+Assert-SourceMatch $stringsZh 'OnTopReplica 3\.5\.1' 'Simplified Chinese About text must describe the current feature set.'
+Assert-SourceMatch $stringsZh 'Lorenz Cuno Klopfenstein' 'About credits must retain the original author attribution.'
+Assert-SourceMatch $assemblyInfo 'AssemblyCopyright.*Lorenz Cuno Klopfenstein 2010' 'The About refresh must not replace the original copyright attribution.'
+Assert-SourceMatch $mainChildForms 'x = Math\.Min\(Math\.Max\(x, workingArea\.Left\)' 'Side panels must remain horizontally visible after enlarging About.'
+Assert-SourceMatch $mainChildForms 'int y = Math\.Min\(Math\.Max\(Location\.Y, workingArea\.Top\)' 'Side panels must remain vertically visible after enlarging About.'
 Assert-SourceDoesNotMatch $windowsSeven 'base\.PostHandleFormInit\(form\)' 'WindowsSeven must not create the notification icon during handle creation.'
 Assert-SourceMatch $windowsSeven 'override void OnFormShown\(MainForm form\)' 'WindowsSeven must defer notification icon creation until the form is shown.'
 Assert-SourceMatch $windowsSeven 'new NotificationIcon\(form\)' 'WindowsSeven must install the notification icon after the form is shown.'
@@ -130,6 +217,8 @@ $mainFormGui = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\MainForm_
 Assert-SourceMatch $notificationIcon 'RenderMode\s*=\s*ToolStripRenderMode\.System' 'The tray menu must use the Windows system renderer.'
 Assert-SourceMatch $notificationIcon 'ShowImageMargin\s*=\s*false' 'The tray menu must not reserve an image column.'
 Assert-SourceDoesNotMatch $notificationIcon 'NativeToolStripRenderer\.SetToolStripRenderer\(_contextMenu\)' 'The tray menu must not use the EVE renderer.'
+Assert-SourceDoesNotMatch $notificationIcon 'Strings\.MenuSettings' 'The tray menu must not expose Settings.'
+Assert-SourceDoesNotMatch $notificationIcon 'TaskIconSettings_click' 'The tray icon must not retain an unused Settings handler.'
 Assert-SourceMatch $mainFormGui 'ShowEmbeddedSettings\(\)' 'ShowSettingsPanel must reuse the embedded settings host.'
 
 Assert-SourceMatch $monitorForm 'FormBorderStyle\s*=\s*FormBorderStyle\.None' 'MonitorForm must default to the custom EVE frame instead of a system border.'
@@ -145,7 +234,7 @@ Assert-SourceMatch $monitorForm '0xF020' 'MonitorForm must block the Windows min
 Assert-SourceMatch $monitorForm 'IsIconic\(CurrentThumbnailWindowHandle\.Handle\)' 'MonitorForm must detect a minimized target before activating it.'
 Assert-SourceMatch $monitorForm 'ShowWindow\(CurrentThumbnailWindowHandle\.Handle, WindowManagerMethods\.ShowWindowCommand\.Restore\)' 'MonitorForm must restore a minimized target before activating it.'
 Assert-SourceMatch $monitorForm 'const int TitleBarHeight = 23' 'MonitorForm title bar must use the requested taller height.'
-Assert-SourceMatch $monitorForm 'D2\}' 'MonitorForm must assign readable numbered titles.'
+Assert-SourceMatch $strings '<data name="MonitorWindowDefaultTitle"[\s\S]*?\{0:D2\}' 'MonitorForm resources must assign readable numbered titles.'
 Assert-SourceMatch $monitorForm 'Menu_RenameTitle_click' 'MonitorForm must offer a title rename command.'
 Assert-SourceMatch $monitorForm 'const int FrameThickness = 3' 'MonitorForm must reserve enough space for a visible frame on every edge.'
 Assert-SourceMatch $monitorForm 'new Pen\(EveUiPalette\.Border, 1\.0f\)' 'MonitorForm must use the main title-divider color with the reduced single frame.'
@@ -161,6 +250,8 @@ Assert-SourceMatch $thumbnailPanel 'ReceiveMouseClicks' 'ThumbnailPanel must sup
 Assert-SourceMatch $thumbnailPanel 'e\.Button != MouseButtons\.Right' 'ThumbnailPanel must reserve right clicks for the monitor menu.'
 Assert-SourceMatch $monitorForm 'UseBitmapCapture\s*=\s*true' 'Monitor windows must use bitmap capture to avoid DWM thumbnail color shifts.'
 Assert-SourceMatch $monitorForm 'ShowPlaceholderLabel\s*=\s*false' 'Monitor windows must not restore the placeholder overlay after region selection.'
+Assert-SourceMatch $monitorForm '_titleBar\.SendToBack\(\);' 'The custom title bar must reserve layout space before the fill-docked thumbnail panel.'
+Assert-SourceDoesNotMatch $monitorForm '_titleBar\.BringToFront\(\);' 'The custom title bar must not overlap the fill-docked thumbnail panel.'
 Assert-SourceMatch $thumbnailPanel 'public bool UseBitmapCapture' 'ThumbnailPanel must expose monitor-only bitmap capture mode.'
 Assert-SourceMatch $thumbnailPanel 'public bool ShowPlaceholderLabel' 'ThumbnailPanel must let monitor windows suppress the placeholder overlay.'
 Assert-SourceMatch $thumbnailPanel '_labelGlass\.Visible = _showPlaceholderLabel && !value' 'Region drawing state must preserve the placeholder visibility choice.'
@@ -190,6 +281,11 @@ Assert-SourceMatch $storedMonitorLayout 'MonitorTitle' 'Saved monitor layouts mu
 Assert-SourceMatch $storedMonitorLayoutArray 'MonitorTitle' 'Monitor layout XML must read and write the monitor title.'
 Assert-SourceMatch $monitorForm 'layout\.MonitorTitle' 'Applying a saved layout must restore its monitor title.'
 Assert-SourceMatch $monitorForm 'SetMonitorTitle\(' 'MonitorForm must centralize title updates for saved layouts and rename commands.'
+Assert-SourceMatch $storedMonitorLayout 'public bool PositionLocked' 'Saved monitor layouts must retain the position lock state.'
+Assert-SourceMatch $storedMonitorLayoutArray 'Boolean\.TryParse\(xPositionLocked\.Value, out positionLocked\)' 'Monitor layout XML must read an optional position lock state for backward compatibility.'
+Assert-SourceMatch $storedMonitorLayoutArray 'WriteElementString\("PositionLocked", layout\.PositionLocked\.ToString\(\)\)' 'Monitor layout XML must write the position lock state.'
+Assert-SourceMatch $monitorForm '_monitorTitle,\s*PositionLocked\)\)' 'Saving a monitor layout must include its current position lock state.'
+Assert-SourceMatch $monitorForm 'PositionLocked = false;\s*Bounds = GetVisibleMonitorLayoutBounds\(layout\);[\s\S]*PositionLocked = layout\.PositionLocked;' 'Applying a monitor layout must move it while unlocked and then restore its saved lock state.'
 
 # Controller-to-monitor lifecycle regressions.
 Assert-SourceMatch $mainForm 'MonitorForm _lastMonitorForm' 'MainForm must track the monitor form used for last-window persistence.'

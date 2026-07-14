@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Drawing;
+using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
@@ -82,7 +84,10 @@ namespace OnTopReplica {
                 return;
             
             //Load language
-            Thread.CurrentThread.CurrentUICulture = Settings.Default.Language;
+            Thread.CurrentThread.CurrentUICulture =
+                CultureInfo.InvariantCulture.Equals(Settings.Default.Language)
+                    ? CultureInfo.InstalledUICulture
+                    : Settings.Default.Language;
 
             //Show form
             using (_mainForm = new MainForm(options)) {
@@ -92,6 +97,13 @@ namespace OnTopReplica {
 
                 //Enter GUI loop
                 Application.Run(_mainForm);
+
+                Point mainControlPanelLocation = _mainForm.WindowState == FormWindowState.Normal
+                    ? _mainForm.Location
+                    : _mainForm.RestoreBounds.Location;
+                Settings.Default.MainControlPanelLocation = mainControlPanelLocation;
+                Settings.Default.HasMainControlPanelLocation = true;
+                Log.Write("Last control panel position before shutdown: {0}", mainControlPanelLocation);
 
                 if (_mainForm.HasLastMonitorDisplayState) {
                     Settings.Default.RestoreLastShowChrome = _mainForm.LastMonitorVisualFrameVisible;
@@ -107,7 +119,7 @@ namespace OnTopReplica {
 
                     Settings.Default.RestoreLastPosition = _mainForm.Location;
                     Settings.Default.RestoreLastSize = _mainForm.ClientSize;
-                    Log.Write("Last control panel position before shutdown: {0}, size: {1}",
+                    Log.Write("Last restore position before shutdown: {0}, size: {1}",
                         _mainForm.Location, _mainForm.Size);
                 }
 

@@ -1,31 +1,23 @@
-# OnTopReplica recall-v3.5.1 Handoff
+# OnTopReplica recall-v3.5.1 交接
 
 ## 当前状态
 
+- 工作区：`G:\Codex\OnTopReplica_recall`
 - 分支：`recall-v3.5.1`
-- 基础版本：`v3.5.1`
-- 软件名称：继续保持 `OnTopReplica`
-- 当前目标：把 recall-v3.5.1 的阶段性改动统一提交。
+- 阶段性主提交：`996b787e0ec1522e8c7bad9d34a95f8780516485`（`Implement recall v3.5.1 monitor workflow`）
+- 软件对外名称：`OnTopReplica`
+- 当前收尾：补入 G 阶段小修复、README 发布说明、便携压缩包和 GitHub 发布准备。
 
-## 已完成范围
+## 本次收尾纳入的回修
 
-- 单实例启动：第二个实例向已有主窗口发送显示请求后退出。
-- 托盘行为：主窗口关闭时隐藏到托盘，托盘保留显示界面、设置、退出。
-- 主控制 UI：主窗口改为控制面板，用于新增监视窗口、打开设置、退出程序。
-- 多监视窗口：监视内容迁移到独立 `MonitorForm`，支持多个监视窗口。
-- 菜单与配置：窗口过滤、区域配置、监视窗口布局配置、配置重命名/删除管理。
-- EVE 风格 UI：主控制面板、监视窗口标题栏/边框、菜单深色渲染。
-- 回修项：
-  - 分组切换复用同一监视窗口，避免反复新建窗口。
-  - 目标窗口销毁后分发到监视窗口处理。
-  - 启动参数作用到监视窗口，而不是只作用到控制面板。
-  - 退出时保存最后监视窗口的位置、尺寸、目标和视觉边框状态。
-  - 监视窗口区域选择后避免占位覆盖层遮住画面。
-  - 监视窗口默认不显示 Windows 原生窗口边缘，移除右键菜单中的窗口边缘开关。
+- 主控面板：独立的目标选择菜单、菜单越过任务栏时向上定位、位置保存和可见屏幕边界校正、关于入口及资源化文本。
+- 监视窗口：自定义标题栏布局修正、默认标题/重命名资源化、布局保存和恢复位置锁定状态。
+- 缩略图：将子控件坐标转换到顶级窗体坐标，修复自定义标题栏下 DWM 缩略图的显示偏移。
+- 设置与语言：主控面板位置独立持久化；默认语言改为跟随 Windows 显示语言；中英文、简繁中文资源同步。
+- 关于面板：EVE 风格边框/标题栏、可见区域和主窗口旁停靠位置修正，保留原作者版权并显示当前维护者信息。
+- 回归保护：扩展 `tests/MainControlPanelContract.ps1`，覆盖上述行为的静态契约。
 
-## 提交前验证
-
-已在当前工作区重新执行：
+## 本次验证
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\MainControlPanelContract.ps1
@@ -34,25 +26,29 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\MainControlPanel
 结果：通过，输出 `Main control EVE UI contract passed.`
 
 ```powershell
-git diff --check
-```
-
-结果：通过；仅有 Git 的 LF/CRLF 换行提示，没有空白错误。
-
-```powershell
-rg -n "WatchFrame|ZenCrop|OnTopReplica_recall" src
-```
-
-结果：无命中。
-
-```powershell
-& 'C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\MSBuild\Current\Bin\MSBuild.exe' 'G:\Codex\OnTopReplica_recall\src\OnTopReplica\OnTopReplica.csproj' /t:Restore,Build /p:Configuration=Release /p:Platform='AnyCPU' /v:minimal
+& 'C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\MSBuild\Current\Bin\MSBuild.exe' '.\src\OnTopReplica\OnTopReplica.csproj' /t:Restore,Build /p:Configuration=Release /p:Platform='AnyCPU' /v:minimal
 ```
 
 结果：通过，生成 `src\OnTopReplica\bin\Release\OnTopReplica.exe`。
 
+```powershell
+git diff --check
+```
+
+结果：通过；仅有 LF/CRLF 换行提示，没有空白错误。
+
+便携包：`G:\Codex\OnTopReplica_recall-release\OnTopReplica-recall-v3.5.1-portable.zip`
+
+结果：ZIP 清单共 32 项，包含 `OnTopReplica.exe`、`.config`、`WindowsFormsAero.dll`、许可证/鸣谢和语言资源；已解压到独立验证目录，未包含 `.pdb`、`.xml`、安装器或中间目录。
+
+## 发布约定
+
+- 只发布 `OnTopReplica-recall-v3.5.1-portable.zip` 便携压缩包，不构建或上传 `.vdproj` 安装器。
+- 压缩包包含 Release 输出的 EXE、配置文件、依赖 DLL、许可证/鸣谢和语言资源；排除 PDB、XML 文档、源码、`obj/bin` 中无关产物和安装器项目。
+- 建议新 tag（标签）：`recall-v3.5.1`；发布前必须确认标签未存在。
+- 当前 `origin` 是 `https://github.com/LorenzCK/OnTopReplica.git`（官方上游）。在用户明确确认目标仓库及写权限前，不能 push（推送）或创建 GitHub Release（发行版）。
+
 ## 遗留风险
 
-- 本次提交前只重新验证了主程序项目 `OnTopReplica.csproj` 的 Release 构建；`.vdproj` 安装项目没有通过命令行 MSBuild 验证。
-- GUI 自动化验收仍不完整，建议人工复测托盘菜单、多个监视窗口、拖动/缩放、右键菜单、区域保存/应用、布局保存/应用和多屏/DPI 场景。
-- `git diff --check` 仍会打印 LF/CRLF 换行提示，这是当前工作区换行策略提示，不是空白错误。
+- 静态契约和 Release 构建均通过，但 GUI 自动化仍不完整；发布前或发布后建议人工复测托盘、多个监视窗口、区域/布局保存恢复、DPI 和多屏场景。
+- `.vdproj` 安装项目不是本次目标，未构建也不会被打包。

@@ -29,9 +29,6 @@ namespace OnTopReplica {
                 new ToolStripMenuItem(Strings.MenuOpen, null, TaskIconOpen_click) {
                     ToolTipText = Strings.MenuOpenTT,
                 },
-                new ToolStripMenuItem(Strings.MenuSettings, null, TaskIconSettings_click){
-                    ToolTipText = Strings.MenuSettingsTT
-                },
                 new ToolStripMenuItem(Strings.MenuClose, null, TaskIconExit_click){
                     ToolTipText = Strings.MenuCloseTT
                 }
@@ -67,10 +64,6 @@ namespace OnTopReplica {
 
         private void TaskIconOpen_click(object sender, EventArgs e) {
             Form.EnsureMainFormVisible();
-        }
-
-        private void TaskIconSettings_click(object sender, EventArgs e) {
-            Form.ShowSettingsPanel();
         }
 
         private void TaskIconExit_click(object sender, EventArgs e) {

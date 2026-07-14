@@ -23,7 +23,7 @@
         /// the contents of this method with the code editor.
         /// </summary>
         private void InitializeComponent() {
-            this.labelVersion = new WindowsFormsAero.ThemeLabel();
+            this.labelVersion = new System.Windows.Forms.Label();
             this.panelContents = new OnTopReplica.SidePanels.AboutPanelContents();
             this.SuspendLayout();
             // 
@@ -31,14 +31,13 @@
             // 
             this.labelVersion.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
-            this.labelVersion.Location = new System.Drawing.Point(0, 312);
+            this.labelVersion.Location = new System.Drawing.Point(0, 457);
             this.labelVersion.Name = "labelVersion";
             this.labelVersion.Padding = new System.Windows.Forms.Padding(0, 0, 0, 3);
-            this.labelVersion.Size = new System.Drawing.Size(344, 23);
+            this.labelVersion.Size = new System.Drawing.Size(520, 23);
             this.labelVersion.TabIndex = 0;
             this.labelVersion.Text = "Version";
-            this.labelVersion.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
-            this.labelVersion.TextAlignVertical = System.Windows.Forms.VisualStyles.VerticalAlignment.Bottom;
+            this.labelVersion.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // panelContents
             // 
@@ -46,9 +45,9 @@
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.panelContents.AutoScroll = true;
-            this.panelContents.Location = new System.Drawing.Point(7, 7);
+            this.panelContents.Location = new System.Drawing.Point(12, 12);
             this.panelContents.Name = "panelContents";
-            this.panelContents.Size = new System.Drawing.Size(330, 294);
+            this.panelContents.Size = new System.Drawing.Size(496, 433);
             this.panelContents.TabIndex = 1;
             // 
             // AboutPanel
@@ -57,16 +56,16 @@
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.Controls.Add(this.panelContents);
             this.Controls.Add(this.labelVersion);
-            this.MinimumSize = new System.Drawing.Size(344, 335);
+            this.MinimumSize = new System.Drawing.Size(520, 480);
             this.Name = "AboutPanel";
-            this.Size = new System.Drawing.Size(344, 335);
+            this.Size = new System.Drawing.Size(520, 480);
             this.ResumeLayout(false);
 
         }
 
         #endregion
 
-        private WindowsFormsAero.ThemeLabel labelVersion;
+        private System.Windows.Forms.Label labelVersion;
         private AboutPanelContents panelContents;
 
     }

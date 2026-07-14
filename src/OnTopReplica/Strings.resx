@@ -118,12 +118,12 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="AboutAuthor" xml:space="preserve">
-    <value>Created by: %.</value>
+    <value>Current version maintained by: %.</value>
     <comment>Link % is replaced by string AboutAuthorContent.</comment>
   </data>
   <data name="AboutAuthorContent" xml:space="preserve">
-    <value>Lorenz Cuno Klopfenstein</value>
-    <comment>Must not be localized. Leave blank in non-default languages.</comment>
+    <value>LaplaceFox</value>
+    <comment>Current version maintainer.</comment>
   </data>
   <data name="AboutButtonCancelTT" xml:space="preserve">
     <value>Abort update process.</value>
@@ -138,29 +138,29 @@
     <value>Update OnTopReplica now.</value>
   </data>
   <data name="AboutContribute" xml:space="preserve">
-    <value>Care to contribute to the project? You are welcome to improve available translations, start a new one for your native language or to check out the % from CodePlex.</value>
+    <value>This version is maintained by LaplaceFox for its current feature set.</value>
   </data>
   <data name="AboutContributeContent" xml:space="preserve">
     <value>source code</value>
   </data>
   <data name="AboutCreditsSources" xml:space="preserve">
-    <value>OnTopReplica is based upon the WindowsFormsAero library and some other libraries and code sources. %.</value>
+    <value>The original OnTopReplica was created by Lorenz Cuno Klopfenstein. This version continues to use WindowsFormsAero and other open-source components from the original project. %.</value>
     <comment>Link % is replaced by string AboutCreditsSourcesContent.</comment>
   </data>
   <data name="AboutCreditsSourcesContent" xml:space="preserve">
     <value>Read the full credits</value>
   </data>
   <data name="AboutDividerContribute" xml:space="preserve">
-    <value>Contribute</value>
+    <value>Maintenance</value>
   </data>
   <data name="AboutDividerCredits" xml:space="preserve">
-    <value>Credits</value>
+    <value>Original project and credits</value>
   </data>
   <data name="AboutDividerLicense" xml:space="preserve">
     <value>License</value>
   </data>
   <data name="AboutDividerUpdates" xml:space="preserve">
-    <value>Updates</value>
+    <value>Current version</value>
   </data>
   <data name="AboutLicense" xml:space="preserve">
     <value>The application is licensed under the % license, which meets the terms of the "open-source" definition specified by OSI.</value>
@@ -170,24 +170,24 @@
     <comment>Can be left blank.</comment>
   </data>
   <data name="AboutSlogan" xml:space="preserve">
-    <value>A lightweight, real-time, always on top thumbnail of a window of your choice.</value>
+    <value>A lightweight multi-window monitoring tool that keeps selected windows or regions visible in real time.</value>
   </data>
   <data name="AboutTitle" xml:space="preserve">
     <value>About OnTopReplica</value>
   </data>
   <data name="AboutTranslators" xml:space="preserve">
-    <value>Translators: {0}</value>
+    <value>Interface languages: {0}</value>
     <comment>{0} translators (do not end with period)</comment>
   </data>
   <data name="AboutTranslatorsContent" xml:space="preserve">
-    <value>Christian Olaechea M., Daniel Zeus.EX, Federico Lorenzo, Goran Brecelj, Jan Romanczyk, Marco Kraxner, Patrik (batupata), Raúl Morillo, René Mihula, Roberto Leiro, Rodrigo Lourenço, Thomas Amundsen, Eric Hoffmann.</value>
-    <comment>Must not be localized. Leave blank in non-default languages.</comment>
+    <value>English, 简体中文, 繁體中文</value>
+    <comment>Supported interface languages.</comment>
   </data>
   <data name="AboutUpdatesCheckNow" xml:space="preserve">
     <value>Check now!</value>
   </data>
   <data name="AboutUpdatesDisclaimer" xml:space="preserve">
-    <value>OnTopReplica automatically checks for updates at every start up.</value>
+    <value>Based on OnTopReplica 3.5.1, with a control panel, multiple monitor windows, region profiles, saved layouts, and restored position-lock state.</value>
   </data>
   <data name="AboutVersion" xml:space="preserve">
     <value>Version {0}</value>
@@ -697,5 +697,32 @@ OnTopReplica will be closed and the update installed.</value>
   </data>
   <data name="RegionsY" xml:space="preserve">
     <value>Y</value>
+  </data>
+  <data name="ControlPanelMinimizeTT" xml:space="preserve">
+    <value>Minimize to taskbar</value>
+  </data>
+  <data name="ControlPanelHideToTrayTT" xml:space="preserve">
+    <value>Hide to notification area</value>
+  </data>
+  <data name="ControlPanelAddMonitor" xml:space="preserve">
+    <value>Add monitor window</value>
+  </data>
+  <data name="ControlPanelTitle" xml:space="preserve">
+    <value>Monitor control</value>
+  </data>
+  <data name="ControlPanelTargetWindow" xml:space="preserve">
+    <value>Target window</value>
+  </data>
+  <data name="ControlPanelMonitorCount" xml:space="preserve">
+    <value>{0:00} monitor windows online</value>
+  </data>
+  <data name="MonitorWindowDefaultTitle" xml:space="preserve">
+    <value>Monitor window {0:D2}</value>
+  </data>
+  <data name="MonitorWindowRenameTitle" xml:space="preserve">
+    <value>Rename title bar</value>
+  </data>
+  <data name="MonitorWindowNameLabel" xml:space="preserve">
+    <value>Name</value>
   </data>
 </root>

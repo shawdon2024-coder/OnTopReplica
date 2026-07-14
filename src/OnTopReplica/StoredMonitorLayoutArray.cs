@@ -48,7 +48,13 @@ namespace OnTopReplica {
             if (xMonitorTitle != null)
                 monitorTitle = xMonitorTitle.Value;
 
-            return new StoredMonitorLayout(bounds, xName.Value, screenDeviceName, monitorTitle);
+            bool positionLocked = false;
+            var xPositionLocked = xmlLayout.Element("PositionLocked");
+            if (xPositionLocked != null)
+                Boolean.TryParse(xPositionLocked.Value, out positionLocked);
+
+            return new StoredMonitorLayout(
+                bounds, xName.Value, screenDeviceName, monitorTitle, positionLocked);
         }
 
         private Rectangle ParseRectangle(XElement xRectangle) {
@@ -84,6 +90,7 @@ namespace OnTopReplica {
 
             writer.WriteElementString("ScreenDeviceName", layout.ScreenDeviceName ?? string.Empty);
             writer.WriteElementString("MonitorTitle", layout.MonitorTitle ?? string.Empty);
+            writer.WriteElementString("PositionLocked", layout.PositionLocked.ToString());
 
             writer.WriteEndElement();
         }

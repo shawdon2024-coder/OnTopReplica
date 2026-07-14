@@ -59,7 +59,7 @@ namespace OnTopReplica {
         public MonitorForm(WindowHandle handle, ThumbnailRegion region) {
             _fullscreenManager = new MonitorFullscreenFormManager(this);
             _quickRegionDrawingHandler = new ThumbnailPanel.RegionDrawnHandler(HandleQuickRegionDrawn);
-            _monitorTitle = string.Format("\u76d1\u89c6\u7a97\u53e3{0:D2}", _nextMonitorNumber++);
+            _monitorTitle = string.Format(Strings.MonitorWindowDefaultTitle, _nextMonitorNumber++);
 
             Text = _monitorTitle;
             TopMost = true;
@@ -100,7 +100,7 @@ namespace OnTopReplica {
             _titleBar.MouseDown += TitleBar_MouseDown;
             _titleBar.MouseClick += TitleBar_MouseClick;
             Controls.Add(_titleBar);
-            _titleBar.BringToFront();
+            _titleBar.SendToBack();
 
             _menuContext = new ContextMenuStrip();
             _menuWindows = new ContextMenuStrip();
@@ -191,7 +191,7 @@ namespace OnTopReplica {
                 opacityToolStripMenuItem,
                 _resizeToolStripMenuItem,
                 dockToolStripMenuItem,
-                new ToolStripMenuItem("\u4fee\u6539\u6807\u9898\u680f\u540d\u79f0", null, Menu_RenameTitle_click),
+                new ToolStripMenuItem(Strings.MonitorWindowRenameTitle, null, Menu_RenameTitle_click),
                 new ToolStripSeparator(),
                 new ToolStripMenuItem(Strings.MenuClose, Resources.close_new, Menu_Close_click)
             });
@@ -804,8 +804,8 @@ namespace OnTopReplica {
 
         private void Menu_RenameTitle_click(object sender, EventArgs e) {
             using (var dialog = new ProfileNameDialog(
-                "\u4fee\u6539\u6807\u9898\u680f\u540d\u79f0",
-                "\u540d\u79f0",
+                Strings.MonitorWindowRenameTitle,
+                Strings.MonitorWindowNameLabel,
                 _monitorTitle)) {
                 if (dialog.ShowDialog(this) != DialogResult.OK)
                     return;
@@ -862,7 +862,8 @@ namespace OnTopReplica {
                     Bounds,
                     dialog.ProfileName,
                     Screen.FromControl(this).DeviceName,
-                    _monitorTitle));
+                    _monitorTitle,
+                    PositionLocked));
                 Settings.Default.Save();
             }
         }
@@ -929,14 +930,13 @@ namespace OnTopReplica {
             if (layout == null)
                 return;
 
+            PositionLocked = false;
             Bounds = GetVisibleMonitorLayoutBounds(layout);
 
             if (!string.IsNullOrWhiteSpace(layout.MonitorTitle))
                 SetMonitorTitle(layout.MonitorTitle);
 
-            if (PositionLocked) {
-                _lockedLocation = Location;
-            }
+            PositionLocked = layout.PositionLocked;
         }
 
         private void SetMonitorTitle(string title) {

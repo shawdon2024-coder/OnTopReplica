@@ -17,12 +17,12 @@ namespace OnTopReplica {
         protected override void OnPaint(PaintEventArgs e) {
             base.OnPaint(e);
 
-            Rectangle outer = ClientRectangle;
-            if (outer.Width < 2 || outer.Height < 2)
+            if (ClientSize.Width <= 2 || ClientSize.Height <= 2)
                 return;
 
-            using (var outerPen = new Pen(EveUiPalette.BorderDark)) {
-                e.Graphics.DrawRectangle(outerPen, 0, 0, outer.Width - 1, outer.Height - 1);
+            Rectangle frame = new Rectangle(1, 1, ClientSize.Width - 3, ClientSize.Height - 3);
+            using (var framePen = new Pen(EveUiPalette.Border, 1.0f)) {
+                e.Graphics.DrawRectangle(framePen, frame);
             }
         }
 
@@ -68,6 +68,7 @@ namespace OnTopReplica {
     enum EveGlyph {
         Monitor,
         Settings,
+        About,
         Exit,
         Minimize,
         Close
@@ -543,6 +544,9 @@ namespace OnTopReplica {
                     case EveGlyph.Settings:
                         DrawSettings(graphics, pen, bounds);
                         break;
+                    case EveGlyph.About:
+                        DrawAbout(graphics, pen, bounds);
+                        break;
                     case EveGlyph.Exit:
                         DrawExit(graphics, pen, bounds);
                         break;
@@ -593,6 +597,14 @@ namespace OnTopReplica {
 
             float ringDiameter = radius * 1.25f;
             graphics.DrawEllipse(pen, center.X - (ringDiameter / 2), center.Y - (ringDiameter / 2), ringDiameter, ringDiameter);
+        }
+
+        private static void DrawAbout(Graphics graphics, Pen pen, Rectangle bounds) {
+            Rectangle ring = Rectangle.Inflate(bounds, -2, -2);
+            int centerX = bounds.Left + (bounds.Width / 2);
+            graphics.DrawEllipse(pen, ring);
+            graphics.DrawLine(pen, centerX, bounds.Top + 5, centerX, bounds.Top + 5);
+            graphics.DrawLine(pen, centerX, bounds.Top + 9, centerX, bounds.Bottom - 5);
         }
 
         private static void DrawExit(Graphics graphics, Pen pen, Rectangle bounds) {

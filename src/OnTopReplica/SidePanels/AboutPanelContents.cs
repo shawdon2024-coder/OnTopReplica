@@ -19,6 +19,8 @@ namespace OnTopReplica.SidePanels {
             InitializeComponent();
 
             LocalizePanel();
+            ConfigureCurrentVersionPresentation();
+            ApplyEveStyle();
 
             this.FixDefaultFont();
         }
@@ -36,6 +38,53 @@ namespace OnTopReplica.SidePanels {
             linkLicense.Internationalize(Strings.AboutLicense, Strings.AboutLicenseContent);
             labeledDivider4.Text = Strings.AboutDividerContribute;
             linkContribute.Internationalize(Strings.AboutContribute, Strings.AboutContributeContent);
+        }
+
+        private void ConfigureCurrentVersionPresentation() {
+            linkAuthor.Links.Clear();
+            linkAuthor.TabStop = false;
+
+            linkHomepage.Visible = false;
+            progressUpdate.Visible = false;
+            buttonUpdate.Visible = false;
+            labeledDivider4.Visible = false;
+            linkContribute.Visible = false;
+        }
+
+        private void ApplyEveStyle() {
+            BackColor = EveUiPalette.Background;
+            ForeColor = EveUiPalette.Text;
+
+            lblSlogan.ForeColor = EveUiPalette.TextBright;
+            lblUpdateDisclaimer.ForeColor = EveUiPalette.Text;
+            labelTranslators.ForeColor = EveUiPalette.TextMuted;
+            pictureBox1.BackColor = Color.Transparent;
+
+            StyleDivider(labeledDivider1);
+            StyleDivider(labeledDivider2);
+            StyleDivider(labeledDivider3);
+            StyleDivider(labeledDivider4);
+
+            StyleLink(linkAuthor);
+            StyleLink(linkHomepage);
+            StyleLink(linkCredits);
+            StyleLink(linkLicense);
+            StyleLink(linkContribute);
+            linkAuthor.ForeColor = EveUiPalette.Text;
+        }
+
+        private static void StyleDivider(WindowsFormsAero.LabeledDivider divider) {
+            divider.BackColor = EveUiPalette.Background;
+            divider.ForeColor = EveUiPalette.Accent;
+            divider.DividerColor = EveUiPalette.Border;
+        }
+
+        private static void StyleLink(LinkLabel link) {
+            link.BackColor = Color.Transparent;
+            link.ForeColor = EveUiPalette.Text;
+            link.LinkColor = EveUiPalette.Accent;
+            link.ActiveLinkColor = EveUiPalette.TextBright;
+            link.VisitedLinkColor = EveUiPalette.Accent;
         }
 
         protected override void OnHandleCreated(EventArgs e) {

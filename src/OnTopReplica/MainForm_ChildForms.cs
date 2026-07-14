@@ -70,14 +70,19 @@ namespace OnTopReplica {
         /// screen that contains the main form.
         /// </summary>
         private Point ComputeSidePanelLocation(Form sidePanel) {
-            //Check if moving the panel on the form's right would put it off-screen
             var screen = Screen.FromControl(this);
-            if (Location.X + Width + sidePanel.Width > screen.WorkingArea.Right) {
-                return new Point(Location.X - sidePanel.Width, Location.Y);
-            }
-            else {
-                return new Point(Location.X + Width, Location.Y);
-            }
+            Rectangle workingArea = screen.WorkingArea;
+            int rightX = Location.X + Width;
+            int x = rightX + sidePanel.Width <= workingArea.Right
+                ? rightX
+                : Location.X - sidePanel.Width;
+
+            x = Math.Min(Math.Max(x, workingArea.Left),
+                Math.Max(workingArea.Left, workingArea.Right - sidePanel.Width));
+            int y = Math.Min(Math.Max(Location.Y, workingArea.Top),
+                Math.Max(workingArea.Top, workingArea.Bottom - sidePanel.Height));
+
+            return new Point(x, y);
         }
 
         void SidePanel_RequestClosing(object sender, EventArgs e) {

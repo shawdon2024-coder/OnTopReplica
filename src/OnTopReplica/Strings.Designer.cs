@@ -1721,5 +1721,59 @@ namespace OnTopReplica {
                 return ResourceManager.GetString("UpdateTitle", resourceCulture);
             }
         }
+
+        internal static string ControlPanelMinimizeTT {
+            get {
+                return ResourceManager.GetString("ControlPanelMinimizeTT", resourceCulture);
+            }
+        }
+
+        internal static string ControlPanelHideToTrayTT {
+            get {
+                return ResourceManager.GetString("ControlPanelHideToTrayTT", resourceCulture);
+            }
+        }
+
+        internal static string ControlPanelAddMonitor {
+            get {
+                return ResourceManager.GetString("ControlPanelAddMonitor", resourceCulture);
+            }
+        }
+
+        internal static string ControlPanelTitle {
+            get {
+                return ResourceManager.GetString("ControlPanelTitle", resourceCulture);
+            }
+        }
+
+        internal static string ControlPanelTargetWindow {
+            get {
+                return ResourceManager.GetString("ControlPanelTargetWindow", resourceCulture);
+            }
+        }
+
+        internal static string ControlPanelMonitorCount {
+            get {
+                return ResourceManager.GetString("ControlPanelMonitorCount", resourceCulture);
+            }
+        }
+
+        internal static string MonitorWindowDefaultTitle {
+            get {
+                return ResourceManager.GetString("MonitorWindowDefaultTitle", resourceCulture);
+            }
+        }
+
+        internal static string MonitorWindowRenameTitle {
+            get {
+                return ResourceManager.GetString("MonitorWindowRenameTitle", resourceCulture);
+            }
+        }
+
+        internal static string MonitorWindowNameLabel {
+            get {
+                return ResourceManager.GetString("MonitorWindowNameLabel", resourceCulture);
+            }
+        }
     }
 }

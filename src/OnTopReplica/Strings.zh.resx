@@ -118,12 +118,12 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="AboutAuthor" xml:space="preserve">
-    <value>作者：%。</value>
+    <value>当前版本维护者：%。</value>
     <comment>Link % is replaced by string AboutAuthorContent.</comment>
   </data>
   <data name="AboutAuthorContent" xml:space="preserve">
-    <value />
-    <comment>Must not be localized. Leave blank in non-default languages.</comment>
+    <value>LaplaceFox</value>
+    <comment>Current version maintainer.</comment>
   </data>
   <data name="AboutButtonCancelTT" xml:space="preserve">
     <value>停止更新</value>
@@ -138,29 +138,29 @@
     <value>更新OnTopReplica。</value>
   </data>
   <data name="AboutContribute" xml:space="preserve">
-    <value>想要贡献代码？欢迎你来翻译本项目，在CodePlex创建一个新的本地语言项目以更改%。</value>
+    <value>当前版本由 LaplaceFox 按现有功能范围维护。</value>
   </data>
   <data name="AboutContributeContent" xml:space="preserve">
     <value>源代码</value>
   </data>
   <data name="AboutCreditsSources" xml:space="preserve">
-    <value>OnTopReplica基于WindowsFormsAero等更多库和源代码。%。</value>
+    <value>原始 OnTopReplica 由 Lorenz Cuno Klopfenstein 创建。本版本继续使用 WindowsFormsAero 和原项目中的其他开源组件。%。</value>
     <comment>Link % is replaced by string AboutCreditsSourcesContent.</comment>
   </data>
   <data name="AboutCreditsSourcesContent" xml:space="preserve">
     <value>查看全部Credits</value>
   </data>
   <data name="AboutDividerContribute" xml:space="preserve">
-    <value>有助于</value>
+    <value>维护说明</value>
   </data>
   <data name="AboutDividerCredits" xml:space="preserve">
-    <value>Credits</value>
+    <value>原项目与致谢</value>
   </data>
   <data name="AboutDividerLicense" xml:space="preserve">
     <value>许可证</value>
   </data>
   <data name="AboutDividerUpdates" xml:space="preserve">
-    <value>更新</value>
+    <value>当前版本</value>
   </data>
   <data name="AboutLicense" xml:space="preserve">
     <value>这个软件使用%许可证，符合OSI提出的“开源”协议。</value>
@@ -170,24 +170,24 @@
     <comment>Can be left blank.</comment>
   </data>
   <data name="AboutSlogan" xml:space="preserve">
-    <value>一个轻量，实时，永远置顶的缩略图窗口。</value>
+    <value>轻量的多窗口实时监视工具，可将所选窗口或区域保持置顶显示。</value>
   </data>
   <data name="AboutTitle" xml:space="preserve">
     <value>关于OnTopReplica</value>
   </data>
   <data name="AboutTranslators" xml:space="preserve">
-    <value>翻译者：{0}</value>
+    <value>界面语言：{0}</value>
     <comment>{0} translators (do not end with period)</comment>
   </data>
   <data name="AboutTranslatorsContent" xml:space="preserve">
-    <value />
-    <comment>Must not be localized. Leave blank in non-default languages.</comment>
+    <value>简体中文、繁體中文、English</value>
+    <comment>Supported interface languages.</comment>
   </data>
   <data name="AboutUpdatesCheckNow" xml:space="preserve">
     <value>检查更新！</value>
   </data>
   <data name="AboutUpdatesDisclaimer" xml:space="preserve">
-    <value>OnTopReplica每次启动的时候都会自动检查更新。</value>
+    <value>基于 OnTopReplica 3.5.1 扩展，支持主控制面板、多监视窗口、区域配置、窗口布局保存以及锁定状态恢复。</value>
   </data>
   <data name="AboutVersion" xml:space="preserve">
     <value>版本 {0}</value>
@@ -688,5 +688,32 @@ OnTopReplica会关闭并应用更新。</value>
   </data>
   <data name="RegionsY" xml:space="preserve">
     <value>Y</value>
+  </data>
+  <data name="ControlPanelMinimizeTT" xml:space="preserve">
+    <value>最小化到任务栏</value>
+  </data>
+  <data name="ControlPanelHideToTrayTT" xml:space="preserve">
+    <value>隐藏到通知区域</value>
+  </data>
+  <data name="ControlPanelAddMonitor" xml:space="preserve">
+    <value>新增监视窗口</value>
+  </data>
+  <data name="ControlPanelTitle" xml:space="preserve">
+    <value>监视控制</value>
+  </data>
+  <data name="ControlPanelTargetWindow" xml:space="preserve">
+    <value>目标窗口</value>
+  </data>
+  <data name="ControlPanelMonitorCount" xml:space="preserve">
+    <value>{0:00} 个监视窗口在线</value>
+  </data>
+  <data name="MonitorWindowDefaultTitle" xml:space="preserve">
+    <value>监视窗口{0:D2}</value>
+  </data>
+  <data name="MonitorWindowRenameTitle" xml:space="preserve">
+    <value>修改标题栏名称</value>
+  </data>
+  <data name="MonitorWindowNameLabel" xml:space="preserve">
+    <value>名称</value>
   </data>
 </root>

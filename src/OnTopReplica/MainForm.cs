@@ -20,10 +20,12 @@ namespace OnTopReplica {
 
         //GUI elements
         ThumbnailPanel _thumbnailPanel;
+        ContextMenuStrip _monitorSelectionMenu;
 
         //Managers
         readonly MessagePumpManager _msgPumpManager = new MessagePumpManager();
         WindowListMenuManager _windowListManager;
+        WindowListMenuManager _monitorSelectionWindowListManager;
         public FullscreenFormManager FullscreenManager { get; private set; }
 
         Options _startupOptions;
@@ -69,12 +71,14 @@ namespace OnTopReplica {
             _thumbnailPanel.CloneClick += new EventHandler<CloneClickEventArgs>(Thumbnail_CloneClick);
 
             InitializeControlPanel();
+            _monitorSelectionMenu = new ContextMenuStrip(components);
 
-            RemoveRightClickMenuImages(menuContext, menuWindows, menuOpacity, menuResize, menuFullscreenContext);
+            RemoveRightClickMenuImages(
+                menuContext, menuWindows, menuOpacity, menuResize, menuFullscreenContext, _monitorSelectionMenu);
 
             //Set native renderer on context menus
             Asztal.Szótár.NativeToolStripRenderer.SetToolStripRenderer(
-                menuContext, menuWindows, menuOpacity, menuResize, menuFullscreenContext
+                menuContext, menuWindows, menuOpacity, menuResize, menuFullscreenContext, _monitorSelectionMenu
             );
 
             //Set to Key event preview
@@ -99,6 +103,9 @@ namespace OnTopReplica {
                 menuContext, menuFullscreenContext
             };
             _windowListManager.WindowSelected += WindowListManager_WindowSelected;
+            _monitorSelectionWindowListManager =
+                new WindowListMenuManager(this, _monitorSelectionMenu, () => null);
+            _monitorSelectionWindowListManager.WindowSelected += WindowListManager_WindowSelected;
 
             //Platform specific form initialization
             Program.Platform.PostHandleFormInit(this);
@@ -110,8 +117,25 @@ namespace OnTopReplica {
 
             Program.Platform.OnFormShown(this);
 
+            RestoreMainControlPanelLocation();
+
             //Apply startup options
             _startupOptions.Apply(this);
+        }
+
+        private void RestoreMainControlPanelLocation() {
+            if (!Settings.Default.HasMainControlPanelLocation)
+                return;
+
+            Point savedLocation = Settings.Default.MainControlPanelLocation;
+            Rectangle workingArea = Screen.FromRectangle(new Rectangle(savedLocation, Size)).WorkingArea;
+            int x = Math.Min(Math.Max(savedLocation.X, workingArea.Left),
+                Math.Max(workingArea.Left, workingArea.Right - Width));
+            int y = Math.Min(Math.Max(savedLocation.Y, workingArea.Top),
+                Math.Max(workingArea.Top, workingArea.Bottom - Height));
+
+            StartPosition = FormStartPosition.Manual;
+            Location = new Point(x, y);
         }
 
         protected override void OnClosing(CancelEventArgs e) {
@@ -512,14 +536,14 @@ namespace OnTopReplica {
             header.MouseDown += TitleBar_MouseDown;
             header.MouseClick += TitleBar_MouseClick;
 
-            var minimizeButton = CreateNavigationButton(EveGlyph.Minimize, "最小化到任务栏", false, false);
+            var minimizeButton = CreateNavigationButton(EveGlyph.Minimize, Strings.ControlPanelMinimizeTT, false, false);
             minimizeButton.Dock = DockStyle.Right;
             minimizeButton.Width = 48;
             minimizeButton.GlyphSize = 19;
             minimizeButton.Margin = Padding.Empty;
             minimizeButton.Click += (sender, args) => WindowState = FormWindowState.Minimized;
 
-            var closeToTrayButton = CreateNavigationButton(EveGlyph.Close, "隐藏到通知区域", false, false);
+            var closeToTrayButton = CreateNavigationButton(EveGlyph.Close, Strings.ControlPanelHideToTrayTT, false, false);
             closeToTrayButton.Dock = DockStyle.Right;
             closeToTrayButton.Width = 48;
             closeToTrayButton.GlyphSize = 19;
@@ -531,7 +555,7 @@ namespace OnTopReplica {
             var rail = new TableLayoutPanel {
                 Dock = DockStyle.Fill,
                 ColumnCount = 1,
-                RowCount = 4,
+                RowCount = 5,
                 Padding = new Padding(3, 10, 3, 3),
                 BackColor = EveUiPalette.TitleBar
             };
@@ -539,14 +563,19 @@ namespace OnTopReplica {
             rail.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
             rail.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
             rail.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
+            rail.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
             rail.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
-            _addMonitorButton = CreateNavigationButton(EveGlyph.Monitor, "新增监视窗口", true, false);
+            _addMonitorButton = CreateNavigationButton(EveGlyph.Monitor, Strings.ControlPanelAddMonitor, true, false);
             _addMonitorButton.Click += MonitorDashboardButton_Click;
 
             _settingsButton = CreateNavigationButton(EveGlyph.Settings, Strings.MenuSettings, false, false);
             _settingsButton.GlyphSize = 22;
             _settingsButton.Click += (sender, args) => ShowSettingsPanel();
+
+            var aboutButton = CreateNavigationButton(EveGlyph.About, Strings.MenuAbout, false, false);
+            aboutButton.GlyphSize = 20;
+            aboutButton.Click += Menu_About_click;
 
             _exitButton = CreateNavigationButton(EveGlyph.Exit, Strings.MenuClose, false, true);
             _exitButton.GlyphSize = 22;
@@ -554,7 +583,8 @@ namespace OnTopReplica {
 
             rail.Controls.Add(_addMonitorButton, 0, 0);
             rail.Controls.Add(_settingsButton, 0, 1);
-            rail.Controls.Add(_exitButton, 0, 2);
+            rail.Controls.Add(aboutButton, 0, 2);
+            rail.Controls.Add(_exitButton, 0, 3);
 
             var workspace = new TableLayoutPanel {
                 Dock = DockStyle.Fill,
@@ -572,7 +602,7 @@ namespace OnTopReplica {
 
             _workspaceTitleLabel = new Label {
                 Dock = DockStyle.Fill,
-                Text = "监视控制",
+                Text = Strings.ControlPanelTitle,
                 Font = new Font(Font.FontFamily, 8.0f, FontStyle.Bold),
                 ForeColor = EveUiPalette.TextBright,
                 TextAlign = ContentAlignment.MiddleLeft
@@ -586,8 +616,8 @@ namespace OnTopReplica {
             _primaryMonitorCommand = new EvePrimaryCommand {
                 Dock = DockStyle.Fill,
                 Margin = new Padding(0, 5, 0, 0),
-                Text = "新增监视窗口",
-                Detail = "目标窗口",
+                Text = Strings.ControlPanelAddMonitor,
+                Detail = Strings.ControlPanelTargetWindow,
                 Glyph = EveGlyph.Monitor
             };
             _primaryMonitorCommand.MouseClick += AddMonitorButton_MouseClick;
@@ -654,7 +684,20 @@ namespace OnTopReplica {
                 return;
 
             ShowMonitorDashboard();
-            menuWindows.Show(_primaryMonitorCommand, new Point(_primaryMonitorCommand.ClientSize.Width, 0));
+            ShowMonitorSelectionMenu();
+        }
+
+        private void ShowMonitorSelectionMenu() {
+            _monitorSelectionWindowListManager.PrepareMenu();
+            Point menuLocation = _primaryMonitorCommand.PointToScreen(
+                new Point(_primaryMonitorCommand.ClientSize.Width, 0));
+            Size menuSize = _monitorSelectionMenu.GetPreferredSize(Size.Empty);
+            Rectangle workingArea = Screen.FromPoint(menuLocation).WorkingArea;
+
+            if (menuLocation.Y + menuSize.Height > workingArea.Bottom)
+                menuLocation.Y = Math.Max(workingArea.Top, workingArea.Bottom - menuSize.Height);
+
+            _monitorSelectionMenu.Show(menuLocation);
         }
 
         private void MonitorDashboardButton_Click(object sender, EventArgs e) {
@@ -815,7 +858,7 @@ namespace OnTopReplica {
             if (_monitorCountLabel == null)
                 return;
 
-            _monitorCountLabel.Text = string.Format("{0:00} 个监视窗口在线", _monitorForms.Count);
+            _monitorCountLabel.Text = string.Format(Strings.ControlPanelMonitorCount, _monitorForms.Count);
         }
 
         private void CloseMonitorForms() {

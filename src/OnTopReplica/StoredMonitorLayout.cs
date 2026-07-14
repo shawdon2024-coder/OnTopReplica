@@ -5,17 +5,26 @@ namespace OnTopReplica {
 
     public class StoredMonitorLayout {
 
-        public StoredMonitorLayout(Rectangle bounds, string name, string screenDeviceName) {
-            Bounds = bounds;
-            Name = name;
-            ScreenDeviceName = screenDeviceName;
+        public StoredMonitorLayout(Rectangle bounds, string name, string screenDeviceName)
+            : this(bounds, name, screenDeviceName, string.Empty, false) {
         }
 
-        public StoredMonitorLayout(Rectangle bounds, string name, string screenDeviceName, string monitorTitle) {
+        public StoredMonitorLayout(Rectangle bounds, string name, string screenDeviceName, string monitorTitle)
+            : this(bounds, name, screenDeviceName, monitorTitle, false) {
+        }
+
+        public StoredMonitorLayout(
+            Rectangle bounds,
+            string name,
+            string screenDeviceName,
+            string monitorTitle,
+            bool positionLocked) {
+
             Bounds = bounds;
             Name = name;
             ScreenDeviceName = screenDeviceName;
             MonitorTitle = monitorTitle;
+            PositionLocked = positionLocked;
         }
 
         public Rectangle Bounds {
@@ -34,6 +43,11 @@ namespace OnTopReplica {
         }
 
         public string MonitorTitle {
+            get;
+            set;
+        }
+
+        public bool PositionLocked {
             get;
             set;
         }

@@ -20,6 +20,7 @@ namespace OnTopReplica {
         readonly Form _owner;
         readonly ContextMenuStrip _windowsMenu;
         readonly Func<WindowHandle> _currentSelectionProvider;
+        bool _menuPrepared;
 
         public WindowListMenuManager(Form owner, ContextMenuStrip windowsMenu, Func<WindowHandle> currentSelectionProvider) {
             _owner = owner;
@@ -37,6 +38,20 @@ namespace OnTopReplica {
         }
 
         void WindowsMenu_opening(object sender, System.ComponentModel.CancelEventArgs e) {
+            if (_menuPrepared) {
+                _menuPrepared = false;
+                return;
+            }
+
+            RefreshMenu();
+        }
+
+        public void PrepareMenu() {
+            RefreshMenu();
+            _menuPrepared = true;
+        }
+
+        private void RefreshMenu() {
             WindowSeeker.Refresh();
             PopulateMenu((_currentSelectionProvider != null) ? _currentSelectionProvider() : null);
         }
