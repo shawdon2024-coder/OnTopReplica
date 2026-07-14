@@ -55,6 +55,13 @@ tar.exe -a -c -f 'G:\Codex\OnTopReplica_recall-release\OnTopReplica-recall-v3.5.
 - 发布页：[recall-v3.5.1](https://github.com/shawdon2024-coder/OnTopReplica/releases/tag/recall-v3.5.1)。
 - 上传资产：`OnTopReplica-recall-v3.5.1-portable.zip`，494,317 字节；GitHub 返回状态为 `uploaded`，SHA-256 为 `AC8564460A53B5F7FB748A4E0FB45A3C027730BA865A794A2A92F40916D03E91`。
 
+## 仓库主页与发布页说明同步
+
+- 仓库默认分支设为 `recall-v3.5.1`，主页不再显示旧 `master` 的上游说明。
+- README 顶部增加中英双语重点功能，突出多个独立监视窗口、独立目标选择、布局/主控状态保存与恢复，以及 EVE Online 多开用途。
+- README 和 GitHub Release 都明确说明：单击监视窗口可切换到其目标窗口；如果目标已最小化，程序会先恢复目标窗口再切换。
+- 仓库简介使用中英双语，搜索标签包含 `eve-online`、`eve-multiboxing`、`window-monitor`、`always-on-top` 等。
+
 ## 发布范围和风险
 
 - 只上传 `OnTopReplica-recall-v3.5.1-portable.zip`，不制作或上传 EXE 安装器。
