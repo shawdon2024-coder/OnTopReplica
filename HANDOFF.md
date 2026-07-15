@@ -43,7 +43,7 @@ git diff --check
 
 便携包：`G:\Codex\OnTopReplica_recall-release\OnTopReplica-recall-v3.5.2-portable.zip`
 
-结果：已独立解压并逐文件比对，共 18 个运行文件，与 Release 输出的 SHA-256 全部一致；没有缺失、多余或哈希不一致文件，也未包含 `.pdb`、`.xml`、安装器或中间目录。ZIP 大小为 494,785 字节，SHA-256 为 `CA1762C000E62A4B885E44B4303A45E24E624AE8F82AE3B0004ACD88C4837729`。
+结果：已独立解压并逐文件比对，共 18 个运行文件，与 Release 输出的 SHA-256 全部一致；没有缺失、多余或哈希不一致文件，也未包含 `.pdb`、`.xml`、安装器或中间目录。ZIP 大小为 494,785 字节，SHA-256 为 `22BDBDF41EA34CDDE143656A4A85B7CCC1AF51CD1B45E488B0A4D35814134E4F`。
 
 ## 发布约定
 
