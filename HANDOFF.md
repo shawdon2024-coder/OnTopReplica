@@ -19,6 +19,7 @@
 - 单选状态：多个监视窗口之间只保留一个青色选中框。
 - 回归保护：扩展 `tests/MainControlPanelContract.ps1`，覆盖锁定拖动入口、选中框绘制和前台窗口状态判断。
 - 版本：`AssemblyVersion`、`AssemblyFileVersion` 和 `ApplicationVersion` 更新到 `3.5.2` 系列；上游基础版本说明仍保持 OnTopReplica v3.5.1。
+- 发布说明：README 的 `recall-v3.5.2 的改动` 只记录相对 `recall-v3.5.1` 新增的两项修复，历史功能保留在上方重点功能中，不在补丁说明里重复。
 
 ## 本次验证
 

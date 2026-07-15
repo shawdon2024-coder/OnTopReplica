@@ -14,7 +14,7 @@
 - `tests/MainControlPanelContract.ps1`：增加锁定拖动和选中框静态契约。
 - `src/OnTopReplica/Properties/AssemblyInfo.cs`：程序集和文件版本更新为 `3.5.2.0`。
 - `src/OnTopReplica/OnTopReplica.csproj`：应用版本更新为 `3.5.2.*`。
-- `README.md`：更新补丁版本、修复说明、便携包名称和源码分支链接。
+- `README.md`：更新补丁版本、便携包名称和源码分支链接；`recall-v3.5.2 的改动` 只保留相对 `recall-v3.5.1` 新增的两项修复。
 - `HANDOFF.md`、本文件：同步交接、验证结果、便携包校验值和发布约定。
 
 ## 修复方案
@@ -65,6 +65,7 @@ git diff --check
 ## 发布范围和风险
 
 - 新分支和标签使用 `recall-v3.5.2`；保留现有 `recall-v3.5.1` 分支、标签和 GitHub Release。
+- 补丁版本说明只记录当前版本相对上一正式版本的增量变化；已有主要功能继续由 README 上方的中英双语重点功能说明承载。
 - 代码只推送到用户 Fork（派生仓库）的 `publish` 远端，不向官方上游 `origin` 推送。
 - 便携 ZIP 保存在仓库外，不提交二进制发布物到 Git。
 - 用户已确认两个实际问题修复到位；静态契约、Release 构建和便携包校验提供额外回归保护。
