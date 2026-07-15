@@ -1,6 +1,6 @@
 # OnTopReplica
 
-`recall-v3.5.1` 是基于 OnTopReplica v3.5.1 的功能增强分支。软件对外名称仍为 **OnTopReplica**。
+`recall-v3.5.2` 是基于 OnTopReplica v3.5.1 的补丁版本。软件对外名称仍为 **OnTopReplica**。
 
 OnTopReplica 可将任意 Windows 窗口或其中一个区域实时复制为始终置顶的监视窗口，适合监看游戏、工具或后台程序。
 
@@ -20,7 +20,7 @@ OnTopReplica 可将任意 Windows 窗口或其中一个区域实时复制为始�
 - 会保存主控制面板位置和最近监视窗口状态。
 - 特别适合 EVE Online 多开：可将多个游戏客户端或指定游戏界面区域放入独立、始终置顶的监视窗口。
 
-## recall-v3.5.1 的改动
+## recall-v3.5.2 的改动
 
 - 单实例启动：再次启动时会请求已有主窗口显示，不会重复创建程序实例。
 - 托盘与主控面板：关闭主控面板会隐藏到通知区域；托盘菜单提供显示界面和退出；主控面板可新增监视窗口、打开设置或查看关于信息。
@@ -28,6 +28,7 @@ OnTopReplica 可将任意 Windows 窗口或其中一个区域实时复制为始�
 - 监视窗口布局：可保存和应用窗口的位置、尺寸、屏幕、标题及位置锁定状态；退出时会保存最近的监视窗口和主控面板位置。
 - 菜单与区域：新增独立目标选择菜单；区域选择后会正确显示画面，不再被占位层遮挡。
 - 兼容性回修：修复分组切换重复新建窗口、目标销毁后状态残留、启动参数作用对象错误、最小化目标的画面获取，以及自定义标题栏下缩略图坐标偏移等问题。
+- 后续问题修复：位置锁定时会在 Windows 开始移动前拦截标题栏拖动，避免强拖产生瞬时残影；单击监视窗口会显示青色选中框，切换到无关程序后自动消失。
 - EVE 风格界面：主控面板、监视窗口、设置/关于界面和相关菜单采用深色 EVE 风格；监视窗口默认不显示 Windows 原生边缘。
 - 本地化：补充主控面板、监视窗口标题与提示文本的中英文、简体中文、繁体中文资源；默认语言跟随 Windows 显示语言。
 
@@ -35,13 +36,13 @@ OnTopReplica 可将任意 Windows 窗口或其中一个区域实时复制为始�
 
 本分支提供 **portable zip（便携压缩包）**，不提供 EXE 安装程序。
 
-1. 下载 `OnTopReplica-recall-v3.5.1-portable.zip`。
+1. 获取 `OnTopReplica-recall-v3.5.2-portable.zip`。
 2. 完整解压到任意普通文件夹。
 3. 直接运行 `OnTopReplica.exe`。
 
 请保留 `OnTopReplica.exe.config`、`WindowsFormsAero.dll` 和语言子目录，它们属于运行所需文件。无需管理员权限安装。
 
-已发布版本：[recall-v3.5.1 GitHub Release](https://github.com/shawdon2024-coder/OnTopReplica/releases/tag/recall-v3.5.1)。
+GitHub 源码分支：[recall-v3.5.2](https://github.com/shawdon2024-coder/OnTopReplica/tree/recall-v3.5.2)。
 
 ## 运行要求
 

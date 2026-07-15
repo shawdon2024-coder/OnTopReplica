@@ -34,6 +34,7 @@ namespace OnTopReplica {
         readonly ToolStripMenuItem _modeAllScreensToolStripMenuItem;
 
         readonly Panel _titleBar;
+        readonly Timer _selectionStateTimer;
         readonly ThumbnailPanel.RegionDrawnHandler _quickRegionDrawingHandler;
         MonitorRegionForm _regionForm;
         readonly FormBorderStyle _defaultBorderStyle;
@@ -41,6 +42,7 @@ namespace OnTopReplica {
         string _monitorTitle;
 
         static int _nextMonitorNumber = 1;
+        static MonitorForm _selectedMonitor;
 
         bool _clickThrough;
         Timer _clickThroughComeBackTimer;
@@ -48,11 +50,13 @@ namespace OnTopReplica {
         bool _positionLocked;
         bool _restoringLockedPosition;
         Point _lockedLocation;
+        bool _selectionHighlighted;
 
         const int FixMargin = 10;
         const int TitleBarHeight = 23;
         const int FrameThickness = 3;
         const int BorderlessResizeGrip = 6;
+        const int SelectionStateTimerInterval = 100;
         const double ClickThroughHoverOpacity = 0.6;
         const int ClickThroughComeBackTimerInterval = 1000;
 
@@ -101,6 +105,11 @@ namespace OnTopReplica {
             _titleBar.MouseClick += TitleBar_MouseClick;
             Controls.Add(_titleBar);
             _titleBar.SendToBack();
+
+            _selectionStateTimer = new Timer {
+                Interval = SelectionStateTimerInterval
+            };
+            _selectionStateTimer.Tick += SelectionStateTimer_Tick;
 
             _menuContext = new ContextMenuStrip();
             _menuWindows = new ContextMenuStrip();
@@ -259,6 +268,7 @@ namespace OnTopReplica {
             base.OnClosing(e);
 
             UnsetThumbnail();
+            _selectionStateTimer.Dispose();
         }
 
         protected override void OnPaint(PaintEventArgs e) {
@@ -338,8 +348,11 @@ namespace OnTopReplica {
             if (e.Button == MouseButtons.Right) {
                 OpenContextMenu(null);
             }
-            else if (e.Button == MouseButtons.Left && !ClickForwardingEnabled) {
-                SwitchToThumbnailWindow();
+            else if (e.Button == MouseButtons.Left) {
+                SelectMonitor();
+
+                if (!ClickForwardingEnabled)
+                    SwitchToThumbnailWindow();
             }
         }
 
@@ -410,6 +423,15 @@ namespace OnTopReplica {
 
                         m.Result = IntPtr.Zero;
                         return;
+                    }
+
+                    if (m.WParam.ToInt32() == HT.CAPTION) {
+                        SelectMonitor();
+
+                        if (PositionLocked) {
+                            m.Result = IntPtr.Zero;
+                            return;
+                        }
                     }
                     break;
 
@@ -485,7 +507,13 @@ namespace OnTopReplica {
         }
 
         private void TitleBar_MouseDown(object sender, MouseEventArgs e) {
-            if (e.Button != MouseButtons.Left || _fullscreenManager.IsFullscreen)
+            if (e.Button != MouseButtons.Left)
+                return;
+
+            SelectMonitor();
+
+            if (_fullscreenManager.IsFullscreen ||
+                (PositionLocked && (ModifierKeys & Keys.Control) != Keys.Control))
                 return;
 
             ReleaseCapture();
@@ -519,6 +547,12 @@ namespace OnTopReplica {
             using (var framePen = new Pen(EveUiPalette.Border, 1.0f)) {
                 graphics.DrawRectangle(framePen, frame);
             }
+
+            if (_selectionHighlighted) {
+                using (var selectionPen = new Pen(EveUiPalette.Accent, 2.0f)) {
+                    graphics.DrawRectangle(selectionPen, frame);
+                }
+            }
         }
 
         private void SetVisualFrameVisible(bool visible) {
@@ -531,6 +565,73 @@ namespace OnTopReplica {
                 ? new Padding(FrameThickness * 2, TitleBarHeight + (FrameThickness * 2), FrameThickness * 2, FrameThickness * 2)
                 : Padding.Empty;
             Invalidate();
+        }
+
+        private void SelectMonitor() {
+            MonitorForm previousSelection = _selectedMonitor;
+            if (!ReferenceEquals(previousSelection, this)) {
+                _selectedMonitor = this;
+
+                if (previousSelection != null && !previousSelection.IsDisposed)
+                    previousSelection.SetSelectionHighlighted(false);
+            }
+
+            SetSelectionHighlighted(true);
+        }
+
+        private void ClearMonitorSelection() {
+            if (ReferenceEquals(_selectedMonitor, this))
+                _selectedMonitor = null;
+
+            SetSelectionHighlighted(false);
+        }
+
+        private void SetSelectionHighlighted(bool highlighted) {
+            if (_selectionHighlighted == highlighted)
+                return;
+
+            _selectionHighlighted = highlighted;
+            if (highlighted)
+                _selectionStateTimer.Start();
+            else
+                _selectionStateTimer.Stop();
+
+            Invalidate();
+        }
+
+        private void SelectionStateTimer_Tick(object sender, EventArgs e) {
+            if (!_selectionHighlighted) {
+                _selectionStateTimer.Stop();
+                return;
+            }
+
+            IntPtr foregroundWindow = WindowManagerMethods.GetForegroundWindow();
+            if (foregroundWindow == IntPtr.Zero || IsForegroundRelatedTo(foregroundWindow, Handle))
+                return;
+
+            if (CurrentThumbnailWindowHandle != null &&
+                IsForegroundRelatedTo(foregroundWindow, CurrentThumbnailWindowHandle.Handle))
+                return;
+
+            ClearMonitorSelection();
+        }
+
+        private static bool IsForegroundRelatedTo(IntPtr foregroundWindow, IntPtr expectedWindow) {
+            IntPtr currentWindow = foregroundWindow;
+            for (int depth = 0; currentWindow != IntPtr.Zero && depth < 8; depth++) {
+                if (currentWindow == expectedWindow)
+                    return true;
+
+                IntPtr ownerWindow = WindowManagerMethods.GetWindow(
+                    currentWindow,
+                    WindowManagerMethods.GetWindowMode.GW_OWNER);
+                if (ownerWindow == currentWindow)
+                    break;
+
+                currentWindow = ownerWindow;
+            }
+
+            return false;
         }
 
         private void OpenContextMenu(Point? position) {
@@ -562,6 +663,7 @@ namespace OnTopReplica {
         }
 
         public void UnsetThumbnail() {
+            ClearMonitorSelection();
             CurrentThumbnailWindowHandle = null;
             _thumbnailPanel.UnsetThumbnail();
 
@@ -710,8 +812,12 @@ namespace OnTopReplica {
                 return;
             }
 
-            if (e.Button == MouseButtons.Left && !ClickForwardingEnabled && !ThumbnailPanel.DrawMouseRegions)
-                SwitchToThumbnailWindow();
+            if (e.Button == MouseButtons.Left && !ThumbnailPanel.DrawMouseRegions) {
+                SelectMonitor();
+
+                if (!ClickForwardingEnabled)
+                    SwitchToThumbnailWindow();
+            }
         }
 
         private void WindowListManager_WindowSelected(object sender, WindowSelection e) {
@@ -1116,6 +1222,9 @@ namespace OnTopReplica {
                 _positionLocked = value;
                 if (value)
                     _lockedLocation = Location;
+
+                if (_titleBar != null)
+                    _titleBar.Cursor = value ? Cursors.Default : Cursors.SizeAll;
             }
         }
 
