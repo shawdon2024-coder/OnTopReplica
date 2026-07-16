@@ -513,6 +513,8 @@ namespace Asztal.Szótár {
 	}
 
 	public class NativeToolStripRenderer : ToolStripRenderer {
+		public const float ContextMenuFontScale = 1.2f;
+
 		UXThemeToolStripRenderer nativeRenderer;
 		ToolStripRenderer defaultRenderer;
 		ToolStrip toolStrip;
@@ -605,6 +607,32 @@ namespace Asztal.Szótár {
 		#endregion
 
 		#region SetToolStripRenderer
+		/// <summary>
+		/// Enlarges context-menu text while preserving the user's configured Windows menu font.
+		/// ContextMenuStrip automatically expands its item height and width to fit the new font.
+		/// </summary>
+		public static void SetContextMenuFontScale(params ContextMenuStrip[] contextMenus) {
+			Font baseFont = SystemFonts.MenuFont;
+
+			foreach (ContextMenuStrip contextMenu in contextMenus) {
+				if (contextMenu == null)
+					throw new ArgumentNullException("contextMenus", "Context menus cannot contain a null reference.");
+
+				Font scaledFont = new Font(
+					baseFont.FontFamily,
+					baseFont.SizeInPoints * ContextMenuFontScale,
+					baseFont.Style,
+					GraphicsUnit.Point,
+					baseFont.GdiCharSet
+				);
+				contextMenu.Font = scaledFont;
+				contextMenu.Disposed += delegate {
+					scaledFont.Dispose();
+				};
+				contextMenu.AutoSize = true;
+			}
+		}
+
 		/// <summary>
 		/// Sets the renderer of each ToolStrip to a NativeToolStripRenderer. A convenience method.
 		/// </summary>

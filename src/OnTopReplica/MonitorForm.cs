@@ -87,7 +87,6 @@ namespace OnTopReplica {
                 Location = Point.Empty,
                 Dock = DockStyle.Fill,
                 ReceiveMouseClicks = true,
-                UseBitmapCapture = true,
                 ShowPlaceholderLabel = false
             };
             _thumbnailPanel.CloneClick += Thumbnail_CloneClick;
@@ -138,6 +137,10 @@ namespace OnTopReplica {
             _windowListManager = new WindowListMenuManager(this, _menuWindows, () => CurrentThumbnailWindowHandle);
             _windowListManager.ParentMenus = new[] { _menuContext, _menuFullscreenContext };
             _windowListManager.WindowSelected += WindowListManager_WindowSelected;
+
+            Asztal.Szótár.NativeToolStripRenderer.SetContextMenuFontScale(
+                _menuContext, _menuWindows, _menuOpacity, _menuResize, _menuFullscreenContext
+            );
 
             Asztal.Szótár.NativeToolStripRenderer.SetToolStripRenderer(
                 _menuContext, _menuWindows, _menuOpacity, _menuResize, _menuFullscreenContext
@@ -268,7 +271,19 @@ namespace OnTopReplica {
             base.OnClosing(e);
 
             UnsetThumbnail();
-            _selectionStateTimer.Dispose();
+        }
+
+        protected override void Dispose(bool disposing) {
+            if (disposing) {
+                _selectionStateTimer.Dispose();
+                _menuContext.Dispose();
+                _menuWindows.Dispose();
+                _menuOpacity.Dispose();
+                _menuResize.Dispose();
+                _menuFullscreenContext.Dispose();
+            }
+
+            base.Dispose(disposing);
         }
 
         protected override void OnPaint(PaintEventArgs e) {

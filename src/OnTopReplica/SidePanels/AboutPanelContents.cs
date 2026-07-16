@@ -75,7 +75,7 @@ namespace OnTopReplica.SidePanels {
 
         private static void StyleDivider(WindowsFormsAero.LabeledDivider divider) {
             divider.BackColor = EveUiPalette.Background;
-            divider.ForeColor = EveUiPalette.Accent;
+            divider.ForeColor = EveUiPalette.TextBright;
             divider.DividerColor = EveUiPalette.Border;
         }
 

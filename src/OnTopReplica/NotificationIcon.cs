@@ -34,6 +34,8 @@ namespace OnTopReplica {
                 }
             });
 
+            Asztal.Szótár.NativeToolStripRenderer.SetContextMenuFontScale(_contextMenu);
+
             _taskIcon = new NotifyIcon {
                 Text = Strings.ApplicationName,
                 Icon = Resources.new_flat_icon,
@@ -51,6 +53,11 @@ namespace OnTopReplica {
                 _taskIcon.Visible = false;
                 _taskIcon.Dispose();
                 _taskIcon = null;
+            }
+
+            if (_contextMenu != null) {
+                _contextMenu.Dispose();
+                _contextMenu = null;
             }
         }
 

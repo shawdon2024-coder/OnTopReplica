@@ -1,25 +1,26 @@
-# OnTopReplica recall-v3.5.2 交接
+# OnTopReplica recall-v3.5.3 交接
 
 ## 当前状态
 
 - 工作区：`G:\Codex\OnTopReplica_recall`
-- 分支：`recall-v3.5.2`
+- 分支：`recall-v3.5.3`
 - 阶段性主提交：`996b787e0ec1522e8c7bad9d34a95f8780516485`（`Implement recall v3.5.1 monitor workflow`）
+- 上一正式补丁提交：`f1e24f0083a9a3a300be689447cc043137aabd4f`（`Update v3.5.2 package checksum`）
 - 软件对外名称：`OnTopReplica`
-- 当前补丁版本：已修复锁定窗口强拖残影，并增加监视窗口青色选中框；程序集和文件版本已升为 `3.5.2.0`。
+- 当前补丁版本：关于页面、DWM 抓图路径、右键菜单缩放和菜单资源释放已完成后续修正；程序集和文件版本为 `3.5.3.0`。
 
-上一正式发布页：[recall-v3.5.1](https://github.com/shawdon2024-coder/OnTopReplica/releases/tag/recall-v3.5.1)。本次代码发布目标为 `recall-v3.5.2` 分支和同名标签，旧分支、旧标签和旧发布保持不动。
+上一正式发布页：[recall-v3.5.2](https://github.com/shawdon2024-coder/OnTopReplica/releases/tag/recall-v3.5.2)。本次发布目标为 `recall-v3.5.3` 分支、同名标签和 GitHub Release（发行版），旧分支、旧标签和旧发布保持不动。
 
-仓库当前默认分支仍为 `recall-v3.5.1`；`recall-v3.5.2` 推送后可作为新的补丁版本源码分支。软件对外名称继续保持 `OnTopReplica`。
+仓库默认分支仍为 `recall-v3.5.1`。发布只使用用户 Fork（派生仓库）的 `publish` 远端，不向官方上游 `origin` 推送。
 
-## recall-v3.5.2 后续修复
+## recall-v3.5.3 增量改动
 
-- 锁定拖动：位置锁定时在 Windows 进入原生移动循环前拦截标题栏拖动，不再依赖移动后回弹，避免强拖产生瞬时残影。
-- 选中框：左键点击监视窗口后绘制青色 EVE 强调线框；切换到对应目标窗口时保留，切换到无关窗口、目标被移除或监视窗口关闭时清除。
-- 单选状态：多个监视窗口之间只保留一个青色选中框。
-- 回归保护：扩展 `tests/MainControlPanelContract.ps1`，覆盖锁定拖动入口、选中框绘制和前台窗口状态判断。
-- 版本：`AssemblyVersion`、`AssemblyFileVersion` 和 `ApplicationVersion` 更新到 `3.5.2` 系列；上游基础版本说明仍保持 OnTopReplica v3.5.1。
-- 发布说明：README 的 `recall-v3.5.2 的改动` 只记录相对 `recall-v3.5.1` 新增的两项修复，历史功能保留在上方重点功能中，不在补丁说明里重复。
+- 关于页面：用本地 EVE 分隔控件替代第三方黑字分隔标题，统一使用白色文字；关于图标使用实心圆点清晰显示小写 `i`。
+- 抓图路径：移除监视窗口每 100 毫秒执行一次的 `PrintWindow` 连续抓图和相关计时器、位图缓存及窗口状态命令，恢复原版 DWM 缩略图路径。
+- 右键菜单：主界面、监视窗口及任务托盘右键菜单使用 Windows 菜单字体的 1.2 倍字号，并由 WinForms 自动调整菜单尺寸；语言选择仍只显示简体中文、繁体中文和英语。
+- 资源释放：监视窗口销毁时释放 5 个右键菜单和选中状态计时器；托盘退出时释放托盘菜单；放大的字体随所属菜单一同释放。
+- 回归保护：扩展 `tests/MainControlPanelContract.ps1`，覆盖关于页面白字、小写 `i`、DWM 路径、20% 菜单缩放、资源释放和 v3.5.3 版本字段。
+- 发布说明：README 的 `recall-v3.5.3 的改动` 只记录相对 `recall-v3.5.2` 的本次增量，不重复旧版本已经发布的功能和修复。
 
 ## 本次验证
 
@@ -30,10 +31,10 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\MainControlPanel
 结果：通过，输出 `Main control EVE UI contract passed.`
 
 ```powershell
-& 'C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\MSBuild\Current\Bin\MSBuild.exe' '.\src\OnTopReplica\OnTopReplica.csproj' /t:Restore,Build /p:Configuration=Release /p:Platform='AnyCPU' /v:minimal
+& 'C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\MSBuild\Current\Bin\MSBuild.exe' '.\src\OnTopReplica\OnTopReplica.csproj' /t:Restore,Clean,Build /p:Configuration=Release /p:Platform='AnyCPU' /v:minimal
 ```
 
-结果：通过，生成 `src\OnTopReplica\bin\Release\OnTopReplica.exe`；文件版本和产品版本均为 `3.5.2.0`。
+结果：通过，生成 `src\OnTopReplica\bin\Release\OnTopReplica.exe`；文件版本和产品版本均为 `3.5.3.0`。
 
 ```powershell
 git diff --check
@@ -41,18 +42,19 @@ git diff --check
 
 结果：通过；仅有 LF/CRLF 换行提示，没有空白错误。
 
-便携包：`G:\Codex\OnTopReplica_recall-release\OnTopReplica-recall-v3.5.2-portable.zip`
+便携包：`G:\Codex\OnTopReplica_recall-release\OnTopReplica-recall-v3.5.3-portable.zip`
 
-结果：已独立解压并逐文件比对，共 18 个运行文件，与 Release 输出的 SHA-256 全部一致；没有缺失、多余或哈希不一致文件，也未包含 `.pdb`、`.xml`、安装器或中间目录。ZIP 大小为 494,785 字节，SHA-256 为 `22BDBDF41EA34CDDE143656A4A85B7CCC1AF51CD1B45E488B0A4D35814134E4F`。
+结果：已独立解压并逐文件比对，共 7 个运行文件，与 Release 输出的 SHA-256 全部一致；没有缺失、多余、哈希不一致或禁止文件。ZIP 大小为 412,759 字节，SHA-256 为 `3E84F788AA2B94D619948186BB1AE9698B5B00D836399B67280CA4DB5AB0218B`。
 
 ## 发布约定
 
-- 只交付 `OnTopReplica-recall-v3.5.2-portable.zip` 便携压缩包，不构建或提交 `.vdproj` 安装器。
-- 压缩包包含 Release 输出的 EXE、配置文件、依赖 DLL、许可证/鸣谢和语言资源；排除 PDB、XML 文档、源码、`obj/bin` 中无关产物和安装器项目。
-- 新 tag（标签）：`recall-v3.5.2`；本地和远端均已确认同名标签不存在。
-- 当前 `origin` 仍是 `https://github.com/LorenzCK/OnTopReplica.git`（官方上游）；发布只使用 `publish` 远端 `https://github.com/shawdon2024-coder/OnTopReplica.git`，不向官方上游推送。
+- 只交付 `OnTopReplica-recall-v3.5.3-portable.zip` 轻量免安装压缩包，不构建或提交 `.vdproj` 安装器。
+- 压缩包包含 Release 输出的 EXE、配置文件、依赖 DLL、许可证/鸣谢、`zh` 和 `zh-TW` 资源；英语资源已内置在 EXE 中。排除其他不可选语言、PDB、XML 文档、源码、安装器和中间目录。
+- 新分支和 tag（标签）均为 `recall-v3.5.3`；保留现有 `recall-v3.5.1`、`recall-v3.5.2` 分支、标签和发布页。
+- 便携 ZIP 保存在仓库外，不提交二进制发布物到 Git。
 
 ## 遗留风险
 
-- 静态契约、Release 构建和便携包逐文件验证均通过；用户已确认本次两个运行问题改到位，但 GUI 自动化仍未覆盖全部 DPI 和多屏场景。
+- 静态契约和构建不能替代全部 GUI（图形界面）人工检查；不同 DPI（显示缩放比例）下的菜单实际尺寸仍以用户实机观察为准。
+- 恢复 DWM 路径后不再有自定义连续抓图负担，但 DWM 对部分硬件加速窗口的颜色呈现限制仍然存在。
 - `.vdproj` 安装项目不是本次目标，未构建也不会被打包。

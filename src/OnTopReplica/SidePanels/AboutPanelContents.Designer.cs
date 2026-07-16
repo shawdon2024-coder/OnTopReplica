@@ -28,14 +28,14 @@
             this.progressUpdate = new WindowsFormsAero.ProgressBar();
             this.buttonUpdate = new System.Windows.Forms.Button();
             this.lblUpdateDisclaimer = new System.Windows.Forms.Label();
-            this.labeledDivider2 = new WindowsFormsAero.LabeledDivider();
-            this.labeledDivider1 = new WindowsFormsAero.LabeledDivider();
+            this.labeledDivider2 = new EveLabeledDivider();
+            this.labeledDivider1 = new EveLabeledDivider();
             this.linkHomepage = new System.Windows.Forms.LinkLabel();
             this.linkAuthor = new System.Windows.Forms.LinkLabel();
             this.lblSlogan = new System.Windows.Forms.Label();
-            this.labeledDivider3 = new WindowsFormsAero.LabeledDivider();
+            this.labeledDivider3 = new EveLabeledDivider();
             this.linkLicense = new System.Windows.Forms.LinkLabel();
-            this.labeledDivider4 = new WindowsFormsAero.LabeledDivider();
+            this.labeledDivider4 = new EveLabeledDivider();
             this.linkContribute = new System.Windows.Forms.LinkLabel();
             this.pictureBox1 = new System.Windows.Forms.PictureBox();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
@@ -268,14 +268,14 @@
         private WindowsFormsAero.ProgressBar progressUpdate;
         private System.Windows.Forms.Button buttonUpdate;
         private System.Windows.Forms.Label lblUpdateDisclaimer;
-        private WindowsFormsAero.LabeledDivider labeledDivider2;
-        private WindowsFormsAero.LabeledDivider labeledDivider1;
+        private EveLabeledDivider labeledDivider2;
+        private EveLabeledDivider labeledDivider1;
         private System.Windows.Forms.LinkLabel linkHomepage;
         private System.Windows.Forms.LinkLabel linkAuthor;
         private System.Windows.Forms.Label lblSlogan;
-        private WindowsFormsAero.LabeledDivider labeledDivider3;
+        private EveLabeledDivider labeledDivider3;
         private System.Windows.Forms.LinkLabel linkLicense;
-        private WindowsFormsAero.LabeledDivider labeledDivider4;
+        private EveLabeledDivider labeledDivider4;
         private System.Windows.Forms.LinkLabel linkContribute;
         private System.Windows.Forms.PictureBox pictureBox1;
 

@@ -35,8 +35,6 @@ namespace OnTopReplica.Native {
         public static extern bool IsIconic(IntPtr hWnd);
 
         public enum ShowWindowCommand {
-            ShowNoActivate = 4,
-            ShowMinNoActive = 7,
             Restore = 9
         }
 

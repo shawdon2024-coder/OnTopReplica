@@ -266,6 +266,49 @@ namespace OnTopReplica {
         }
     }
 
+    class EveLabeledDivider : WindowsFormsAero.LabeledDivider {
+
+        public EveLabeledDivider() {
+            BackColor = EveUiPalette.Background;
+            ForeColor = EveUiPalette.TextBright;
+            DividerColor = EveUiPalette.Border;
+        }
+
+        protected override void OnPaint(PaintEventArgs e) {
+            e.Graphics.Clear(BackColor);
+
+            SizeF textSize;
+            using (var textBrush = new SolidBrush(ForeColor)) {
+                e.Graphics.DrawString(Text, Font, textBrush, ClientRectangle.X, ClientRectangle.Y);
+                textSize = e.Graphics.MeasureString(Text, Font);
+            }
+
+            int textWidth = (int)Math.Ceiling(textSize.Width);
+            int textHeight = (int)Math.Ceiling(textSize.Height);
+            Rectangle dividerBounds;
+            if (DividerPosition == DividerPositions.Center) {
+                dividerBounds = new Rectangle(
+                    Math.Min(textWidth, Width),
+                    Math.Min(Math.Max(0, textHeight / 2 + 1), Math.Max(0, Height - 1)),
+                    Math.Max(0, Width - textWidth),
+                    1);
+            }
+            else {
+                dividerBounds = new Rectangle(
+                    Math.Min(1, Width),
+                    Math.Min(textHeight, Math.Max(0, Height - 1)),
+                    Math.Max(0, Width - 1),
+                    1);
+            }
+
+            if (dividerBounds.Width > 0 && Height > 0) {
+                using (var dividerBrush = new SolidBrush(DividerColor)) {
+                    e.Graphics.FillRectangle(dividerBrush, dividerBounds);
+                }
+            }
+        }
+    }
+
     class EveScrollHost : Panel {
 
         const int ScrollBarWidth = 10;
@@ -603,8 +646,18 @@ namespace OnTopReplica {
             Rectangle ring = Rectangle.Inflate(bounds, -2, -2);
             int centerX = bounds.Left + (bounds.Width / 2);
             graphics.DrawEllipse(pen, ring);
-            graphics.DrawLine(pen, centerX, bounds.Top + 5, centerX, bounds.Top + 5);
-            graphics.DrawLine(pen, centerX, bounds.Top + 9, centerX, bounds.Bottom - 5);
+
+            float dotDiameter = Math.Max(3.0f, pen.Width * 1.6f);
+            float dotCenterY = bounds.Top + 5.5f;
+            using (var dotBrush = new SolidBrush(pen.Color)) {
+                graphics.FillEllipse(dotBrush,
+                    centerX - (dotDiameter / 2.0f),
+                    dotCenterY - (dotDiameter / 2.0f),
+                    dotDiameter,
+                    dotDiameter);
+            }
+
+            graphics.DrawLine(pen, centerX, bounds.Top + 10, centerX, bounds.Bottom - 5);
         }
 
         private static void DrawExit(Graphics graphics, Pen pen, Rectangle bounds) {

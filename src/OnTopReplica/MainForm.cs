@@ -76,6 +76,10 @@ namespace OnTopReplica {
             RemoveRightClickMenuImages(
                 menuContext, menuWindows, menuOpacity, menuResize, menuFullscreenContext, _monitorSelectionMenu);
 
+            Asztal.Szótár.NativeToolStripRenderer.SetContextMenuFontScale(
+                menuContext, menuWindows, menuOpacity, menuResize, menuFullscreenContext, _monitorSelectionMenu
+            );
+
             //Set native renderer on context menus
             Asztal.Szótár.NativeToolStripRenderer.SetToolStripRenderer(
                 menuContext, menuWindows, menuOpacity, menuResize, menuFullscreenContext, _monitorSelectionMenu

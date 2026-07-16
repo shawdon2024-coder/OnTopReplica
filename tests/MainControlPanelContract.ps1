@@ -22,6 +22,7 @@ $storedMonitorLayoutArray = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopRepl
 $settings = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\Properties\Settings.settings')
 $settingsDesigner = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\Properties\Settings.Designer.cs')
 $assemblyInfo = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\Properties\AssemblyInfo.cs')
+$projectFile = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\OnTopReplica.csproj')
 $aboutPanel = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\SidePanels\AboutPanel.cs')
 $aboutPanelDesigner = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\SidePanels\AboutPanel.Designer.cs')
 $aboutContents = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\SidePanels\AboutPanelContents.cs')
@@ -39,6 +40,7 @@ $monitorRegionForm = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\Mon
 $optionsPanel = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\SidePanels\OptionsPanel.cs')
 $optionsDesigner = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\SidePanels\OptionsPanel.Designer.cs')
 $imageComboBox = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\ImageComboBox.cs')
+$nativeToolStripRenderer = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\NativeToolStripRenderer.cs')
 
 function Assert-SourceMatch {
     param(
@@ -145,6 +147,8 @@ Assert-SourceMatch $controls 'Minimize' 'EveGlyph must include a taskbar-minimiz
 Assert-SourceMatch $controls 'Close' 'EveGlyph must include a tray-hide close icon.'
 Assert-SourceMatch $controls 'About' 'EveGlyph must include an About icon.'
 Assert-SourceMatch $controls 'DrawAbout' 'The EVE glyph renderer must draw the About icon.'
+Assert-SourceMatch $controls 'DrawAbout[\s\S]*?new SolidBrush\(pen\.Color\)[\s\S]*?FillEllipse' 'The About glyph must draw a visible lowercase-i dot inside its circle.'
+Assert-SourceDoesNotMatch $controls 'DrawLine\(pen, centerX, bounds\.Top \+ 5, centerX, bounds\.Top \+ 5\)' 'The About glyph must not rely on a zero-length line for the lowercase-i dot.'
 Assert-SourceMatch $controls 'class EveFramePanel' 'EveFramePanel must be implemented.'
 Assert-SourceMatch $controls 'class EveFramePanel[\s\S]*?new Rectangle\(1, 1, ClientSize\.Width - 3, ClientSize\.Height - 3\)[\s\S]*?new Pen\(EveUiPalette\.Border, 1\.0f\)' 'MainForm must use the same border line as MonitorForm.'
 Assert-SourceDoesNotMatch $controls 'BorderlessHitTest' 'EveFramePanel must not own top-level resize hit testing.'
@@ -194,12 +198,22 @@ Assert-SourceDoesNotMatch $sidePanelContainerDesigner 'TopMost\s*=\s*true' 'Side
 Assert-SourceMatch $aboutPanel 'ApplyEveStyle' 'AboutPanel must apply EVE colors to its version area.'
 Assert-SourceMatch $aboutContents 'ApplyEveStyle' 'AboutPanelContents must apply EVE colors to visible content.'
 Assert-SourceMatch $aboutPanelDesigner 'labelVersion\s*=\s*new System\.Windows\.Forms\.Label\(\)' 'The About version label must use a dark-style-compatible control.'
+Assert-SourceMatch $controls 'class EveLabeledDivider\s*:\s*WindowsFormsAero\.LabeledDivider' 'The About panel must use a local divider that can honor the EVE text color.'
+Assert-SourceMatch $controls 'DrawString\(Text, Font, textBrush' 'The EVE divider must draw its title with its configured foreground color.'
+Assert-SourceMatch $aboutContents 'divider\.ForeColor\s*=\s*EveUiPalette\.TextBright' 'The About divider titles must use bright EVE text.'
+if ([regex]::Matches($aboutContentsDesigner, 'new EveLabeledDivider\(\)').Count -ne 4) {
+    throw 'All four visible About divider titles must use EveLabeledDivider.'
+}
+Assert-SourceDoesNotMatch $aboutContentsDesigner 'new WindowsFormsAero\.LabeledDivider\(\)' 'The About panel must not instantiate the third-party divider that hard-codes black text.'
 Assert-SourceMatch $strings '<data name="AboutAuthorContent"[\s\S]*?<value>LaplaceFox</value>' 'English About resources must name LaplaceFox as the current maintainer.'
 Assert-SourceMatch $stringsZh '<data name="AboutAuthorContent"[\s\S]*?<value>LaplaceFox</value>' 'Simplified Chinese About resources must name LaplaceFox as the current maintainer.'
 Assert-SourceMatch $stringsZhTw '<data name="AboutAuthorContent"[\s\S]*?<value>LaplaceFox</value>' 'Traditional Chinese About resources must name LaplaceFox as the current maintainer.'
 Assert-SourceMatch $stringsZh 'OnTopReplica 3\.5\.1' 'Simplified Chinese About text must describe the current feature set.'
 Assert-SourceMatch $stringsZh 'Lorenz Cuno Klopfenstein' 'About credits must retain the original author attribution.'
 Assert-SourceMatch $assemblyInfo 'AssemblyCopyright.*Lorenz Cuno Klopfenstein 2010' 'The About refresh must not replace the original copyright attribution.'
+Assert-SourceMatch $assemblyInfo 'AssemblyVersion\("3\.5\.3\.0"\)' 'The assembly version must identify recall v3.5.3.'
+Assert-SourceMatch $assemblyInfo 'AssemblyFileVersion\("3\.5\.3\.0"\)' 'The file version must identify recall v3.5.3.'
+Assert-SourceMatch $projectFile '<ApplicationVersion>3\.5\.3\.%2a</ApplicationVersion>' 'The application version must identify recall v3.5.3.'
 Assert-SourceMatch $mainChildForms 'x = Math\.Min\(Math\.Max\(x, workingArea\.Left\)' 'Side panels must remain horizontally visible after enlarging About.'
 Assert-SourceMatch $mainChildForms 'int y = Math\.Min\(Math\.Max\(Location\.Y, workingArea\.Top\)' 'Side panels must remain vertically visible after enlarging About.'
 Assert-SourceDoesNotMatch $windowsSeven 'base\.PostHandleFormInit\(form\)' 'WindowsSeven must not create the notification icon during handle creation.'
@@ -217,6 +231,16 @@ $mainFormGui = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\MainForm_
 Assert-SourceMatch $notificationIcon 'RenderMode\s*=\s*ToolStripRenderMode\.System' 'The tray menu must use the Windows system renderer.'
 Assert-SourceMatch $notificationIcon 'ShowImageMargin\s*=\s*false' 'The tray menu must not reserve an image column.'
 Assert-SourceDoesNotMatch $notificationIcon 'NativeToolStripRenderer\.SetToolStripRenderer\(_contextMenu\)' 'The tray menu must not use the EVE renderer.'
+Assert-SourceMatch $nativeToolStripRenderer 'ContextMenuFontScale\s*=\s*1\.2f' 'Context-menu text must be enlarged by exactly 20 percent.'
+Assert-SourceMatch $nativeToolStripRenderer 'SystemFonts\.MenuFont[\s\S]*?SizeInPoints\s*\*\s*ContextMenuFontScale' 'Context-menu scaling must preserve the Windows menu font and DPI behavior.'
+Assert-SourceMatch $nativeToolStripRenderer 'contextMenu\.AutoSize\s*=\s*true' 'Context menus must expand to fit the enlarged text.'
+Assert-SourceMatch $mainForm 'SetContextMenuFontScale\([\s\S]*?menuContext[\s\S]*?_monitorSelectionMenu' 'Main-form context menus must use the enlarged menu font.'
+Assert-SourceMatch $monitorForm 'SetContextMenuFontScale\([\s\S]*?_menuContext[\s\S]*?_menuFullscreenContext' 'Monitor-window context menus must use the enlarged menu font.'
+Assert-SourceMatch $notificationIcon 'SetContextMenuFontScale\(_contextMenu\)' 'The tray context menu must use the enlarged menu font.'
+Assert-SourceMatch $nativeToolStripRenderer 'contextMenu\.Disposed\s*\+=' 'Scaled context-menu fonts must be released when their menu is disposed.'
+Assert-SourceMatch $nativeToolStripRenderer 'scaledFont\.Dispose\(\)' 'The scaled context-menu font must have an explicit disposal path.'
+Assert-SourceMatch $monitorForm 'protected override void Dispose\(bool disposing\)[\s\S]*?_selectionStateTimer\.Dispose\(\)[\s\S]*?_menuContext\.Dispose\(\)[\s\S]*?_menuFullscreenContext\.Dispose\(\)' 'MonitorForm must dispose its timer and all owned context menus.'
+Assert-SourceMatch $notificationIcon '_contextMenu\.Dispose\(\)' 'The tray context menu must be disposed together with the notification icon.'
 Assert-SourceDoesNotMatch $notificationIcon 'Strings\.MenuSettings' 'The tray menu must not expose Settings.'
 Assert-SourceDoesNotMatch $notificationIcon 'TaskIconSettings_click' 'The tray icon must not retain an unused Settings handler.'
 Assert-SourceMatch $mainFormGui 'ShowEmbeddedSettings\(\)' 'ShowSettingsPanel must reuse the embedded settings host.'
@@ -254,35 +278,19 @@ Assert-SourceDoesNotMatch $monitorForm '_form\.TopMost\s*=\s*!enabled' 'MonitorF
 Assert-SourceMatch $monitorForm 'new MonitorRegionForm\(this\)' 'MonitorForm must reopen the full region editor.'
 Assert-SourceMatch $thumbnailPanel 'ReceiveMouseClicks' 'ThumbnailPanel must support monitor click activation.'
 Assert-SourceMatch $thumbnailPanel 'e\.Button != MouseButtons\.Right' 'ThumbnailPanel must reserve right clicks for the monitor menu.'
-Assert-SourceMatch $monitorForm 'UseBitmapCapture\s*=\s*true' 'Monitor windows must use bitmap capture to avoid DWM thumbnail color shifts.'
+Assert-SourceDoesNotMatch $monitorForm 'UseBitmapCapture' 'Monitor windows must use the original DWM thumbnail path.'
 Assert-SourceMatch $monitorForm 'ShowPlaceholderLabel\s*=\s*false' 'Monitor windows must not restore the placeholder overlay after region selection.'
 Assert-SourceMatch $monitorForm '_titleBar\.SendToBack\(\);' 'The custom title bar must reserve layout space before the fill-docked thumbnail panel.'
 Assert-SourceDoesNotMatch $monitorForm '_titleBar\.BringToFront\(\);' 'The custom title bar must not overlap the fill-docked thumbnail panel.'
-Assert-SourceMatch $thumbnailPanel 'public bool UseBitmapCapture' 'ThumbnailPanel must expose monitor-only bitmap capture mode.'
 Assert-SourceMatch $thumbnailPanel 'public bool ShowPlaceholderLabel' 'ThumbnailPanel must let monitor windows suppress the placeholder overlay.'
 Assert-SourceMatch $thumbnailPanel '_labelGlass\.Visible = _showPlaceholderLabel && !value' 'Region drawing state must preserve the placeholder visibility choice.'
-Assert-SourceMatch $thumbnailPanel 'PrintWindow' 'Bitmap capture must request the source window to render its client content.'
-Assert-SourceMatch $thumbnailPanel 'PW_CLIENTONLY' 'Bitmap capture must exclude the source window frame.'
-Assert-SourceMatch $thumbnailPanel 'PW_RENDERFULLCONTENT' 'Bitmap capture must request full client rendering where supported.'
-Assert-SourceMatch $thumbnailPanel 'showDwmThumbnail' 'Bitmap capture failures must fall back to the DWM thumbnail.'
-Assert-SourceMatch $thumbnailPanel 'IsIconic\(_bitmapCaptureWindow\)' 'Bitmap capture must fall back before trying to render a minimized target.'
-Assert-SourceDoesNotMatch $thumbnailPanel 'IsIconic\(_bitmapCaptureWindow\)\)\s*\{\s*RestoreDwmThumbnail\(\)' 'A minimized target must retain its last bitmap frame instead of switching back to DWM colors.'
-Assert-SourceMatch $thumbnailPanel 'bool becameAvailable\s*=\s*!_hasBitmapCaptureFrame' 'Bitmap capture must identify only its first successful frame.'
-Assert-SourceMatch $thumbnailPanel 'if \(becameAvailable \|\| _dwmThumbnailVisible\)\s*\{?\s*UpdateThubmnail\(\)' 'DWM visibility must switch when a bitmap crop becomes drawable after fallback.'
-Assert-SourceMatch $thumbnailPanel 'DoubleBuffered\s*=\s*true' 'Bitmap capture must use double-buffered painting to avoid visible redraw flashes.'
-Assert-SourceMatch $thumbnailPanel '_dwmThumbnailVisible' 'Bitmap capture must track DWM visibility separately from its bitmap frame.'
-Assert-SourceMatch $thumbnailPanel 'showDwmThumbnail != _dwmThumbnailVisible' 'Region resizing must not update an already-hidden DWM thumbnail.'
-Assert-SourceMatch $thumbnailPanel 'HasDrawableBitmapCaptureFrame' 'Bitmap capture must distinguish a drawable crop from a merely available frame.'
-Assert-SourceMatch $thumbnailPanel 'showDwmThumbnail = !_useBitmapCapture \|\| !HasDrawableBitmapCaptureFrame\(\)' 'DWM must remain visible when the current bitmap crop cannot be drawn.'
-Assert-SourceMatch $thumbnailPanel 'if \(becameAvailable \|\| _dwmThumbnailVisible\)' 'A newly drawable bitmap crop must replace its DWM fallback.'
-Assert-SourceMatch $thumbnailPanel 'ShowNoActivate' 'Initial minimized monitoring must restore the target without activation for first-frame capture.'
-Assert-SourceMatch $thumbnailPanel 'ShowMinNoActive' 'Initial minimized monitoring must return the target to a minimized state after capture.'
-Assert-SourceMatch $thumbnailPanel '_currentRegion = value;\s*_regionEnabled = \(value != null\);\s*UpdateThubmnail\(\);\s*Invalidate\(\);' 'Changing a monitor region must repaint the bitmap immediately.'
+Assert-SourceDoesNotMatch $thumbnailPanel 'UseBitmapCapture|PrintWindow|_bitmapCaptureTimer|PW_RENDERFULLCONTENT' 'ThumbnailPanel must not run the custom continuous bitmap capture path.'
+Assert-SourceMatch $thumbnailPanel '_thumbnail\.Update\(GetDwmDestination\(target\), source, ThumbnailOpacity, true, true\)' 'ThumbnailPanel must render through the original DWM thumbnail path.'
+Assert-SourceMatch $thumbnailPanel '_currentRegion = value;\s*_regionEnabled = \(value != null\);\s*UpdateThubmnail\(\);\s*Invalidate\(\);' 'Changing a monitor region must update and repaint the DWM thumbnail.'
 Assert-SourceMatch $windowManagerMethods 'IsIconic' 'Window manager methods must expose minimized-state detection.'
 Assert-SourceMatch $windowManagerMethods 'ShowWindowCommand' 'Window manager methods must expose the restore command.'
 Assert-SourceMatch $windowManagerMethods 'Restore\s*=\s*9' 'The restore command must use the Windows SW_RESTORE value.'
-Assert-SourceMatch $windowManagerMethods 'ShowNoActivate\s*=\s*4' 'Window manager methods must expose no-activate restoration.'
-Assert-SourceMatch $windowManagerMethods 'ShowMinNoActive\s*=\s*7' 'Window manager methods must expose no-activate minimization.'
+Assert-SourceDoesNotMatch $windowManagerMethods 'ShowNoActivate|ShowMinNoActive' 'Window manager methods must not retain bitmap-capture-only window state commands.'
 Assert-SourceMatch $storedMonitorLayout 'MonitorTitle' 'Saved monitor layouts must retain the monitor title.'
 Assert-SourceMatch $storedMonitorLayoutArray 'MonitorTitle' 'Monitor layout XML must read and write the monitor title.'
 Assert-SourceMatch $monitorForm 'layout\.MonitorTitle' 'Applying a saved layout must restore its monitor title.'
