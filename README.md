@@ -1,6 +1,6 @@
 # OnTopReplica
 
-`recall-v3.5.3` 是基于 OnTopReplica v3.5.1 的补丁版本。软件对外名称仍为 **OnTopReplica**。
+`recall-v3.5.4` 是基于 OnTopReplica v3.5.1 的补丁版本。软件对外名称仍为 **OnTopReplica**。
 
 OnTopReplica 可将任意 Windows 窗口或其中一个区域实时复制为始终置顶的监视窗口，适合监看游戏、工具或后台程序。
 
@@ -20,24 +20,23 @@ OnTopReplica 可将任意 Windows 窗口或其中一个区域实时复制为始�
 - 会保存主控制面板位置和最近监视窗口状态。
 - 特别适合 EVE Online 多开：可将多个游戏客户端或指定游戏界面区域放入独立、始终置顶的监视窗口。
 
-## recall-v3.5.3 的改动
+## recall-v3.5.4 的改动
 
-- 修正关于页面的深色文字和关于图标，使分隔标题使用白色文字，并清晰显示圆圈中的小写 `i`。
-- 移除每 100 毫秒执行一次的自定义 `PrintWindow` 连续抓图，恢复原版 DWM 缩略图路径，降低反复抓图造成卡顿的风险。
-- 将主界面、监视窗口及任务托盘的右键菜单字体统一放大 20%，菜单尺寸随文字自动调整。
-- 补齐监视窗口、任务托盘菜单及放大字体的释放路径，避免长期反复创建窗口时延后回收界面资源。
+- 取消程序启动后的自动联网更新检查，避免失效的 CodePlex 更新源在 DNS、代理检测或网络连接阶段阻塞主界面。
+- 保留更新管理器和关于页面的手动检查入口，不影响其他监视窗口功能。
+- 增加静态回归契约，防止启动自动联网调用被重新加入。
 
 ## 免安装使用
 
 本分支提供 **portable zip（便携压缩包）**，不提供 EXE 安装程序。
 
-1. 获取 `OnTopReplica-recall-v3.5.3-portable.zip`。
+1. 获取 `OnTopReplica-recall-v3.5.4-portable.zip`。
 2. 完整解压到任意普通文件夹。
 3. 直接运行 `OnTopReplica.exe`。
 
 请保留 `OnTopReplica.exe.config`、`WindowsFormsAero.dll`、`zh` 和 `zh-TW` 子目录，它们属于运行所需文件。无需管理员权限安装。
 
-GitHub 源码分支：[recall-v3.5.3](https://github.com/shawdon2024-coder/OnTopReplica/tree/recall-v3.5.3)。
+GitHub 源码分支：[recall-v3.5.4](https://github.com/shawdon2024-coder/OnTopReplica/tree/recall-v3.5.4)。
 
 ## 运行要求
 
