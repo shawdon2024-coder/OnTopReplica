@@ -498,6 +498,41 @@ namespace Asztal.Szótár {
 		}
 	}
 
+	sealed class EveGreenDotToolStripRenderer : EveToolStripRenderer {
+		protected override void OnRenderImageMargin(ToolStripRenderEventArgs e) {
+			using (var brush = new SolidBrush(OnTopReplica.EveUiPalette.Panel)) {
+				e.Graphics.FillRectangle(brush, e.AffectedBounds);
+			}
+		}
+
+		protected override void OnRenderItemCheck(ToolStripItemImageRenderEventArgs e) {
+			ToolStripMenuItem item = e.Item as ToolStripMenuItem;
+			if (item == null || !item.Checked)
+				return;
+
+			Rectangle area = e.ImageRectangle;
+			int diameter = Math.Min(8, Math.Min(area.Width, area.Height));
+			if (diameter <= 0)
+				return;
+
+			Rectangle dot = new Rectangle(
+				area.Left + ((area.Width - diameter) / 2),
+				area.Top + ((area.Height - diameter) / 2),
+				diameter,
+				diameter
+			);
+			System.Drawing.Drawing2D.SmoothingMode smoothingMode = e.Graphics.SmoothingMode;
+			try {
+				e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+				using (var brush = new SolidBrush(OnTopReplica.EveUiPalette.StatusGreen)) {
+					e.Graphics.FillEllipse(brush, dot);
+				}
+			} finally {
+				e.Graphics.SmoothingMode = smoothingMode;
+			}
+		}
+	}
+
 	class EveToolStripColorTable : ProfessionalColorTable {
 		public override Color MenuItemSelected { get { return OnTopReplica.EveUiPalette.ButtonHover; } }
 		public override Color MenuItemBorder { get { return OnTopReplica.EveUiPalette.Accent; } }

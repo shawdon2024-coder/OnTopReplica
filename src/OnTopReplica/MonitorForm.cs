@@ -189,12 +189,18 @@ namespace OnTopReplica {
             });
             _menuResize.Opening += Menu_Resize_opening;
 
-            var dockToolStripMenuItem = new ToolStripMenuItem(Strings.MenuPosition, Resources.window_border16);
-            dockToolStripMenuItem.DropDownOpening += Menu_Position_Opening;
-            dockToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] {
+            var positionDropDown = new ToolStripDropDownMenu {
+                ShowImageMargin = false,
+                ShowCheckMargin = true,
+                Renderer = new Asztal.Szótár.EveGreenDotToolStripRenderer()
+            };
+            positionDropDown.Items.AddRange(new ToolStripItem[] {
                 _enabledToolStripMenuItem,
                 _disabledToolStripMenuItem
             });
+            var dockToolStripMenuItem = new ToolStripMenuItem(Strings.MenuPosition, Resources.window_border16);
+            dockToolStripMenuItem.DropDown = positionDropDown;
+            dockToolStripMenuItem.DropDownOpening += Menu_Position_Opening;
 
             _menuContext.Items.AddRange(new ToolStripItem[] {
                 menuContextWindows,
@@ -1368,6 +1374,7 @@ namespace OnTopReplica {
         public static readonly Color Border = Color.FromArgb(72, 94, 98);
         public static readonly Color BorderDark = Color.FromArgb(7, 11, 13);
         public static readonly Color Accent = Color.FromArgb(66, 214, 220);
+        public static readonly Color StatusGreen = Color.FromArgb(75, 205, 100);
         public static readonly Color Text = Color.FromArgb(207, 222, 223);
         public static readonly Color TextBright = Color.FromArgb(238, 247, 245);
         public static readonly Color TextMuted = Color.FromArgb(126, 151, 153);
