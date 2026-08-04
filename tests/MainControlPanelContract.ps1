@@ -41,6 +41,9 @@ $optionsPanel = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\SidePane
 $optionsDesigner = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\SidePanels\OptionsPanel.Designer.cs')
 $imageComboBox = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\ImageComboBox.cs')
 $nativeToolStripRenderer = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\NativeToolStripRenderer.cs')
+$appPaths = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\AppPaths.cs')
+$fixedPathSettingsProvider = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\FixedPathSettingsProvider.cs')
+$settingsProviderBinding = Get-Content -Raw (Join-Path $repoRoot 'src\OnTopReplica\Properties\Settings.cs')
 
 function Assert-SourceMatch {
     param(
@@ -212,9 +215,9 @@ Assert-SourceMatch $stringsZhTw '<data name="AboutAuthorContent"[\s\S]*?<value>L
 Assert-SourceMatch $stringsZh 'OnTopReplica 3\.5\.1' 'Simplified Chinese About text must describe the current feature set.'
 Assert-SourceMatch $stringsZh 'Lorenz Cuno Klopfenstein' 'About credits must retain the original author attribution.'
 Assert-SourceMatch $assemblyInfo 'AssemblyCopyright.*Lorenz Cuno Klopfenstein 2010' 'The About refresh must not replace the original copyright attribution.'
-Assert-SourceMatch $assemblyInfo 'AssemblyVersion\("3\.5\.4\.1"\)' 'The assembly version must identify recall v3.5.4.1.'
-Assert-SourceMatch $assemblyInfo 'AssemblyFileVersion\("3\.5\.4\.1"\)' 'The file version must identify recall v3.5.4.1.'
-Assert-SourceMatch $projectFile '<ApplicationVersion>3\.5\.4\.1</ApplicationVersion>' 'The application version must identify recall v3.5.4.1.'
+Assert-SourceMatch $assemblyInfo 'AssemblyVersion\("3\.5\.4\.2"\)' 'The assembly version must identify recall v3.5.4.2.'
+Assert-SourceMatch $assemblyInfo 'AssemblyFileVersion\("3\.5\.4\.2"\)' 'The file version must identify recall v3.5.4.2.'
+Assert-SourceMatch $projectFile '<ApplicationVersion>3\.5\.4\.2</ApplicationVersion>' 'The application version must identify recall v3.5.4.2.'
 Assert-SourceMatch $mainChildForms 'x = Math\.Min\(Math\.Max\(x, workingArea\.Left\)' 'Side panels must remain horizontally visible after enlarging About.'
 Assert-SourceMatch $mainChildForms 'int y = Math\.Min\(Math\.Max\(Location\.Y, workingArea\.Top\)' 'Side panels must remain vertically visible after enlarging About.'
 Assert-SourceDoesNotMatch $windowsSeven 'base\.PostHandleFormInit\(form\)' 'WindowsSeven must not create the notification icon during handle creation.'
@@ -245,6 +248,20 @@ Assert-SourceMatch $notificationIcon '_contextMenu\.Dispose\(\)' 'The tray conte
 Assert-SourceDoesNotMatch $notificationIcon 'Strings\.MenuSettings' 'The tray menu must not expose Settings.'
 Assert-SourceDoesNotMatch $notificationIcon 'TaskIconSettings_click' 'The tray icon must not retain an unused Settings handler.'
 Assert-SourceMatch $mainFormGui 'ShowEmbeddedSettings\(\)' 'ShowSettingsPanel must reuse the embedded settings host.'
+
+Assert-SourceMatch $appPaths 'SpecialFolder\.LocalApplicationData' 'User settings must use the writable per-user location on the C drive.'
+Assert-SourceMatch $appPaths 'Path\.Combine\(localAppData, AppDataFolder, "user\.config"\)' 'User settings must use one stable OnTopReplica user.config path.'
+Assert-SourceMatch $fixedPathSettingsProvider 'class FixedPathSettingsProvider\s*:\s*SettingsProvider,\s*IApplicationSettingsProvider' 'Settings must use a provider that supports normal saves and application-settings lifecycle calls.'
+Assert-SourceMatch $fixedPathSettingsProvider 'ConfigurationManager\.OpenExeConfiguration\([\s\S]*?ConfigurationUserLevel\.PerUserRoamingAndLocal\)' 'The fixed provider must migrate the active legacy user.config on first use.'
+Assert-SourceMatch $fixedPathSettingsProvider 'FindLegacySettingsPath\(legacyConfiguration\.FilePath\)' 'The fixed provider must locate a previous config when the new version path does not exist yet.'
+Assert-SourceMatch $fixedPathSettingsProvider 'GetDirectories\("OnTopReplica\.exe_\*", SearchOption\.TopDirectoryOnly\)' 'Cross-folder migration must only inspect OnTopReplica legacy settings directories.'
+Assert-SourceMatch $fixedPathSettingsProvider 'OrderByDescending\(file\s*=>\s*file\.LastWriteTimeUtc\)' 'Legacy migration must prefer the most recently used OnTopReplica user.config.'
+Assert-SourceMatch $fixedPathSettingsProvider 'MigrateLegacySettings\(legacyPath, fixedPath\)' 'The fixed provider must copy the selected legacy settings into the stable path.'
+Assert-SourceMatch $fixedPathSettingsProvider 'AppPaths\.UserSettingsFilePath' 'The fixed provider must read and write the stable C-drive settings file.'
+Assert-SourceMatch $settingsProviderBinding 'SettingsProvider\(typeof\(FixedPathSettingsProvider\)\)' 'The generated Settings wrapper must be bound to the fixed-path provider through a partial class.'
+Assert-SourceMatch $projectFile '<Compile Include="FixedPathSettingsProvider\.cs"\s*/>' 'The project must compile the fixed-path settings provider.'
+Assert-SourceMatch $projectFile '<Compile Include="Properties\\Settings\.cs"\s*/>' 'The project must compile the non-generated settings-provider binding.'
+Assert-SourceMatch $projectFile '<Reference Include="System\.Configuration"\s*/>' 'The fixed-path settings provider must use the framework System.Configuration assembly.'
 
 Assert-SourceMatch $monitorForm 'FormBorderStyle\s*=\s*FormBorderStyle\.None' 'MonitorForm must default to the custom EVE frame instead of a system border.'
 Assert-SourceMatch $monitorForm 'GlassMargins\s*=\s*Padding\.Empty' 'MonitorForm must avoid an opaque system glass border.'
